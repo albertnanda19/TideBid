@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up .NET SDK from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore
+        run: dotnet restore TideBid.slnx
+      - name: Verify formatting
+        run: dotnet format TideBid.slnx --verify-no-changes
+      - name: Build
+        run: dotnet build TideBid.slnx --no-restore -warnaserror
+      - name: Test with coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in \
+            tests/Unit/TideBid.UnitTests/TideBid.UnitTests.csproj \
+            tests/Integration/TideBid.IntegrationTests/TideBid.IntegrationTests.csproj \
+            tests/Architecture/TideBid.ArchitectureTests/TideBid.ArchitectureTests.csproj \
+            tests/Property/TideBid.PropertyTests/TideBid.PropertyTests.csproj; do
+            prefix=$(basename "$project" .csproj)
+            dotnet test "$project" --nologo -- --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "$prefix"
+          done
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: ignore
+
+  package-audit:
+    name: Package audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up .NET SDK from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Audit vulnerable and deprecated packages
+        shell: bash
+        run: |
+          set -uo pipefail
+          failed=0
+          while IFS= read -r -d '' project; do
+            echo "::group::Vulnerable packages: $project"
+            vulnerable_output=$(dotnet list "$project" package --vulnerable --include-transitive 2>&1)
+            vulnerable_status=$?
+            echo "$vulnerable_output"
+            if [ "$vulnerable_status" -ne 0 ]; then
+              echo "::error::Package list failed for $project"
+              failed=1
+            elif echo "$vulnerable_output" | grep -Eiq '(^|[[:space:]|])(high|critical)([[:space:]|]|$)'; then
+              echo "::error::High or critical vulnerable package in $project"
+              failed=1
+            fi
+            echo "::endgroup::"
+            deprecated_output=$(dotnet list "$project" package --deprecated 2>&1)
+            if echo "$deprecated_output" | grep -qi 'have been deprecated'; then
+              echo "::warning::Deprecated packages in $project"
+              echo "$deprecated_output"
+            fi
+          done < <(find . -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*' -print0 | sort -z)
+          exit "$failed"
