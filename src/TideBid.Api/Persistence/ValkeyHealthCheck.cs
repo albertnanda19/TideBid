@@ -17,8 +17,7 @@ internal sealed class ValkeyHealthCheck(IDistributedCache cache) : IHealthCheck
         {
             _ = await cache.GetAsync(ProbeKey, cancellationToken).ConfigureAwait(false);
             return HealthCheckResult.Healthy();
-        }
-        catch (Exception exception)
+        } catch (Exception exception)
         {
             return HealthCheckResult.Unhealthy(exception: exception);
         }

@@ -18,8 +18,7 @@ internal sealed class PostgresqlHealthCheck(NpgsqlDataSource dataSource) : IHeal
             using var command = new NpgsqlCommand("SELECT 1", connection);
             _ = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
             return HealthCheckResult.Healthy();
-        }
-        catch (Exception exception)
+        } catch (Exception exception)
         {
             return HealthCheckResult.Unhealthy(exception: exception);
         }

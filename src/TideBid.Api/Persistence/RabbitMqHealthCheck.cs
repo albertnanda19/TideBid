@@ -15,8 +15,7 @@ internal sealed class RabbitMqHealthCheck(ConnectionFactory connectionFactory) :
         {
             using var connection = await connectionFactory.CreateConnectionAsync(cancellationToken).ConfigureAwait(false);
             return HealthCheckResult.Healthy();
-        }
-        catch (Exception exception)
+        } catch (Exception exception)
         {
             return HealthCheckResult.Unhealthy(exception: exception);
         }
