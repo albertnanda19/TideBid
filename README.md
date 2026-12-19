@@ -130,12 +130,12 @@ tidebid/
 
 ## Quick start
 
-Configure the AppHost parameters through user-secrets. Replace the placeholders with your own local values; never commit real secrets.
+Configure the AppHost parameters through the Aspire CLI secret store. Replace the placeholders with your own local values; never commit real secrets.
 
 ```bash
-dotnet user-secrets set "Parameters:postgres-password" "<value>" --project src/TideBid.AppHost
-dotnet user-secrets set "Parameters:keycloak-admin-password" "<value>" --project src/TideBid.AppHost
-dotnet user-secrets set "Parameters:keycloak-test-password" "<value>" --project src/TideBid.AppHost
+aspire secret set "Parameters:postgres-password" "<value>"
+aspire secret set "Parameters:keycloak-admin-password" "<value>"
+aspire secret set "Parameters:keycloak-test-password" "<value>"
 ```
 
 Then start the whole system:
