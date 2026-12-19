@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: Verify.XunitV3
+        versions: [">=33.0.0"]
+      - dependency-name: MediatR
+        versions: [">=13.0.0"]
+      - dependency-name: AutoMapper
+        versions: [">=15.0.0"]
+      - dependency-name: MassTransit
+        versions: [">=9.0.0"]
+      - dependency-name: FluentAssertions
+        versions: [">=8.0.0"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
