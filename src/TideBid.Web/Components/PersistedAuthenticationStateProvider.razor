@@ -1,0 +1,38 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using TideBid.Web.Security
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject PersistentComponentState PersistentComponentState
+@implements IDisposable
+
+@code {
+    private const string AuthenticationStateKey = "TideBidAuthState";
+
+    private IDisposable? _subscription;
+
+    protected override void OnInitialized()
+    {
+        _subscription = PersistentComponentState.RegisterOnPersisting(PersistAuthenticationStateAsync);
+    }
+
+    private async Task PersistAuthenticationStateAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(false);
+        var user = authenticationState.User;
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            return;
+        }
+
+        string[] roles = user.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToArray();
+        PersistentComponentState.PersistAsJson(AuthenticationStateKey, new PersistedAuthenticationState(user.Identity.Name, roles));
+    }
+
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

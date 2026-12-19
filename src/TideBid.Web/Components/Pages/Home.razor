@@ -1,0 +1,7 @@
+@page "/"
+@inject IStringLocalizer<AppStrings> Localizer
+
+<PageTitle>@Localizer["AppName"]</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">@Localizer["AppName"]</MudText>
+<WebAssemblyProbe @rendermode="InteractiveWebAssembly"></WebAssemblyProbe>

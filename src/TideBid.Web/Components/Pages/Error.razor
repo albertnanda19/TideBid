@@ -1,16 +1,17 @@
 @page "/Error"
 @using System.Diagnostics
+@inject IStringLocalizer<AppStrings> Localizer
 
-<PageTitle>Error</PageTitle>
+<PageTitle>@Localizer["ErrorTitle"]</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<MudText Typo="Typo.h4" GutterBottom="true">@Localizer["ErrorTitle"]</MudText>
+<MudText Typo="Typo.body1">@Localizer["ErrorMessage"]</MudText>
 
 @if (ShowRequestId)
 {
-    <p>
-        <strong>Request ID:</strong> <code>@RequestId</code>
-    </p>
+    <MudText Typo="Typo.body2">
+        <strong>@Localizer["RequestId"]:</strong> <code>@RequestId</code>
+    </MudText>
 }
 
 @code {

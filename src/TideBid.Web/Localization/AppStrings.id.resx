@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="" id="root">
+    <xsd:element name="root">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" minOccurs="0" maxOccurs="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="xml:space" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" minOccurs="0" maxOccurs="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>TideBid</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Beranda</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Masuk</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Keluar</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Alihkan navigasi</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Alihkan tema</value>
+  </data>
+  <data name="SignInRequired" xml:space="preserve">
+    <value>Masuk untuk melanjutkan.</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Terjadi kesalahan</value>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>Terjadi kesalahan saat memproses permintaan Anda.</value>
+  </data>
+  <data name="RequestId" xml:space="preserve">
+    <value>ID permintaan</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Tidak ditemukan</value>
+  </data>
+  <data name="NotFoundMessage" xml:space="preserve">
+    <value>Maaf, konten yang Anda cari tidak tersedia.</value>
+  </data>
+  <data name="AccessDeniedTitle" xml:space="preserve">
+    <value>Akses ditolak</value>
+  </data>
+  <data name="AccessDeniedMessage" xml:space="preserve">
+    <value>Anda tidak memiliki izin untuk melihat halaman ini.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Muat ulang</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Tutup</value>
+  </data>
+  <data name="Reconnecting" xml:space="preserve">
+    <value>Menyambung kembali ke server...</value>
+  </data>
+  <data name="ReconnectRepeated" xml:space="preserve">
+    <value>Penyambungan gagal... mencoba lagi dalam</value>
+  </data>
+  <data name="SecondsSuffix" xml:space="preserve">
+    <value>detik.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>Gagal menyambung kembali.</value>
+  </data>
+  <data name="ReconnectReloadHint" xml:space="preserve">
+    <value>Silakan coba lagi atau muat ulang halaman.</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Coba lagi</value>
+  </data>
+  <data name="SessionPaused" xml:space="preserve">
+    <value>Sesi dijeda oleh server.</value>
+  </data>
+  <data name="ResumeFailed" xml:space="preserve">
+    <value>Gagal melanjutkan sesi.</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Lanjutkan</value>
+  </data>
+</root>
