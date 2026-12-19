@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 using TideBid.BuildingBlocks.Contracts.Events;
@@ -6,7 +5,6 @@ using TideBid.UnitTests.BuildingBlocks.V1;
 
 namespace TideBid.UnitTests.BuildingBlocks;
 
-[SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Test names follow the Method_State_Expected convention required by the project testing rules.")]
 [Trait("Category", "BuildingBlocks")]
 public sealed class IntegrationEventTests
 {

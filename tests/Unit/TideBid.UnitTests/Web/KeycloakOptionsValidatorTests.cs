@@ -1,10 +1,8 @@
-using System.Diagnostics.CodeAnalysis;
 using Shouldly;
 using TideBid.Web.Security;
 
 namespace TideBid.UnitTests.Web;
 
-[SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Test names follow the Method_State_Expected convention required by the project testing rules.")]
 [Trait("Category", "Web")]
 public sealed class KeycloakOptionsValidatorTests
 {

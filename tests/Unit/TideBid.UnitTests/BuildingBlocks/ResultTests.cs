@@ -1,10 +1,8 @@
-using System.Diagnostics.CodeAnalysis;
 using Shouldly;
 using TideBid.BuildingBlocks.Results;
 
 namespace TideBid.UnitTests.BuildingBlocks;
 
-[SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Test names follow the Method_State_Expected convention required by the project testing rules.")]
 [Trait("Category", "BuildingBlocks")]
 public sealed class ResultTests
 {
