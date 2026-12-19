@@ -15,6 +15,7 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.RabbitMq" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Npgsql" />
     <ProjectReference Include="..\..\..\src\TideBid.Api\TideBid.Api.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Infrastructure\TideBid.Wallet.Infrastructure.csproj" />

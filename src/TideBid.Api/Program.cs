@@ -3,6 +3,8 @@ using Asp.Versioning;
 using TideBid.Api.Endpoints;
 using TideBid.Api.Errors;
 using TideBid.Api.Http;
+using TideBid.Api.Persistence;
+using TideBid.Api.Realtime;
 using TideBid.Api.Security;
 using TideBid.Api.Versioning;
 using TideBid.Landing.Infrastructure;
@@ -23,6 +25,9 @@ builder.Services.AddKeycloakAuthentication(builder.Configuration);
 builder.Services.AddApiCors(builder.Configuration);
 builder.Services.AddApiRateLimiting();
 
+bool infrastructureEnabled = builder.AddApiInfrastructure();
+builder.Services.AddApiRealtime(builder.Configuration, infrastructureEnabled);
+
 builder.Services.AddLandingModule(builder.Configuration);
 builder.Services.AddWalletModule(builder.Configuration);
 builder.Services.AddSettlementModule(builder.Configuration);
@@ -40,6 +45,7 @@ var version1 = app.NewVersionedApi().MapGroup("/api/v{version:apiVersion}").HasA
 version1.MapSystemProbe();
 
 app.MapVersionedDocumentation();
+app.MapAuctionHub();
 app.MapDefaultEndpoints();
 
 app.Run();
