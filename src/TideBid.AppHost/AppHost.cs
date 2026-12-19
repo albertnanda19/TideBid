@@ -55,12 +55,19 @@ var api = builder.AddDotnetProject("api", "../TideBid.Api/TideBid.Api.csproj")
 var auctionEngine = builder.AddDotnetProject("auction-engine", "../TideBid.AuctionEngine/TideBid.AuctionEngine.csproj")
     .WithReference(database)
     .WithReference(valkey)
+    .WithEndpoint(name: "silo", scheme: "tcp")
+    .WithEndpoint(name: "gateway", scheme: "tcp")
     .WithEnvironment("ConnectionStrings__keycloak", keycloakEndpoint)
     .WithEnvironment("Keycloak__Authority", keycloakAuthority)
     .WithEnvironment("Keycloak__RequireHttpsMetadata", "false")
+    .WithEnvironment("AuctionEngine__ClusterId", "tidebid-dev")
+    .WithEnvironment("AuctionEngine__ServiceId", "tidebid-auction-engine")
     .WaitFor(database)
     .WaitFor(valkey)
     .WaitFor(keycloak);
+
+auctionEngine.WithEnvironment("AuctionEngine__SiloPort", auctionEngine.GetEndpoint("silo").Property(EndpointProperty.Port));
+auctionEngine.WithEnvironment("AuctionEngine__GatewayPort", auctionEngine.GetEndpoint("gateway").Property(EndpointProperty.Port));
 
 var web = builder.AddDotnetProject("web", "../TideBid.Web/TideBid.Web.csproj")
     .WithReference(api)
