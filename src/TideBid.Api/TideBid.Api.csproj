@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Wallet\TideBid.Wallet.Infrastructure\TideBid.Wallet.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Settlement\TideBid.Settlement.Infrastructure\TideBid.Settlement.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Traceability\TideBid.Traceability.Infrastructure\TideBid.Traceability.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Landing\TideBid.Landing.Contracts\TideBid.Landing.Contracts.csproj" />
+    <ProjectReference Include="..\Modules\Wallet\TideBid.Wallet.Contracts\TideBid.Wallet.Contracts.csproj" />
+    <ProjectReference Include="..\Modules\Settlement\TideBid.Settlement.Contracts\TideBid.Settlement.Contracts.csproj" />
+    <ProjectReference Include="..\Modules\Traceability\TideBid.Traceability.Contracts\TideBid.Traceability.Contracts.csproj" />
+    <ProjectReference Include="..\TideBid.AuctionEngine.Contracts\TideBid.AuctionEngine.Contracts.csproj" />
+    <ProjectReference Include="..\TideBid.ServiceDefaults\TideBid.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>
