@@ -1,0 +1,187 @@
+{
+  "realm": "tidebid",
+  "displayName": "TideBid",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "clientSessionIdleTimeout": 1800,
+  "clientSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "roles": {
+    "realm": [
+      { "name": "fisher", "description": "Fisher" },
+      { "name": "officer", "description": "Officer" },
+      { "name": "auctioneer", "description": "Auctioneer" },
+      { "name": "buyer", "description": "Buyer" },
+      { "name": "admin", "description": "Admin" }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "tidebid-api",
+      "description": "Audience tidebid-api",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "tidebid-api",
+            "included.custom.audience": "tidebid-api",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "tidebid-web",
+      "name": "TideBid Web",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "frontchannelLogout": true,
+      "redirectUris": ["http://localhost:*/*"],
+      "webOrigins": ["*"],
+      "defaultClientScopes": ["tidebid-api", "profile", "email", "roles", "web-origins", "acr"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "tidebid-api",
+      "name": "TideBid API",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_TEST_PASSWORD}",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": ["roles"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "tidebid-simulator",
+      "name": "TideBid Simulator",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_TEST_PASSWORD}",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": ["tidebid-api", "roles"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "tidebid-dev-cli",
+      "name": "TideBid Dev CLI",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": ["profile", "email", "roles"],
+      "optionalClientScopes": ["offline_access"]
+    }
+  ],
+  "users": [
+    {
+      "username": "fisher01",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "fisher01@tidebid.local",
+      "firstName": "Fisher",
+      "lastName": "Test",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_TEST_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["fisher"]
+    },
+    {
+      "username": "officer01",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "officer01@tidebid.local",
+      "firstName": "Officer",
+      "lastName": "Test",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_TEST_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["officer"]
+    },
+    {
+      "username": "auctioneer01",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "auctioneer01@tidebid.local",
+      "firstName": "Auctioneer",
+      "lastName": "Test",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_TEST_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["auctioneer"]
+    },
+    {
+      "username": "buyer01",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "buyer01@tidebid.local",
+      "firstName": "Buyer",
+      "lastName": "Test",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_TEST_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["buyer"]
+    },
+    {
+      "username": "admin01",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin01@tidebid.local",
+      "firstName": "Admin",
+      "lastName": "Test",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_TEST_PASSWORD}", "temporary": false }
+      ],
+      "realmRoles": ["admin"]
+    }
+  ]
+}
