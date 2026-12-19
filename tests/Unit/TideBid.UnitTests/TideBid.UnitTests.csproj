@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+    <SolutionDir Condition="'$(SolutionDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\</SolutionDir>
+    <SolutionName Condition="'$(SolutionName)' == ''">TideBid</SolutionName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Verify.XunitV3" />
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Application\TideBid.Landing.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Application\TideBid.Wallet.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Application\TideBid.Settlement.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

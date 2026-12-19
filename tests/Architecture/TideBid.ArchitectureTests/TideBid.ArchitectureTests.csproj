@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <ProjectReference Include="..\..\..\src\TideBid.Api\TideBid.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\TideBid.AuctionEngine\TideBid.AuctionEngine.csproj" />
+    <ProjectReference Include="..\..\..\src\TideBid.AuctionEngine.Contracts\TideBid.AuctionEngine.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks.Contracts\TideBid.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\TideBid.ServiceDefaults\TideBid.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Application\TideBid.Landing.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Contracts\TideBid.Landing.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Application\TideBid.Wallet.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Infrastructure\TideBid.Wallet.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Contracts\TideBid.Wallet.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Application\TideBid.Settlement.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Infrastructure\TideBid.Settlement.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Contracts\TideBid.Settlement.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Infrastructure\TideBid.Traceability.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Contracts\TideBid.Traceability.Contracts.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="FsCheck" />
+    <PackageReference Include="FsCheck.Xunit.V3" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <ProjectReference Include="..\..\..\src\TideBid.Api\TideBid.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Infrastructure\TideBid.Wallet.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Infrastructure\TideBid.Settlement.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Infrastructure\TideBid.Traceability.Infrastructure.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
