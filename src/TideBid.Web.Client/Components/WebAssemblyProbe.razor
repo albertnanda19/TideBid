@@ -1,3 +1,9 @@
 @using System.Globalization
 
 <span>@CultureInfo.CurrentUICulture.Name</span>
+<AuthorizeView>
+    <Authorized>
+        <span>@context.User.Identity?.Name</span>
+        <span>@string.Join(", ", context.User.FindAll(ClaimTypes.Role).Select(claim => claim.Value))</span>
+    </Authorized>
+</AuthorizeView>
