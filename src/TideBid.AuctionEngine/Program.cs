@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Npgsql;
 using Orleans.Configuration;
 using Orleans.Hosting;
 using TideBid.AuctionEngine;
@@ -42,6 +43,12 @@ string connectionString = builder.Configuration.GetConnectionString(OrleansConne
     ?? throw new InvalidOperationException(
         $"Connection string '{OrleansConnectionName}' is required.");
 
+var orleansConnectionStringBuilder = new NpgsqlConnectionStringBuilder(connectionString)
+{
+    SearchPath = OrleansDatabaseProvisioner.SchemaName
+};
+string orleansConnectionString = orleansConnectionStringBuilder.ConnectionString;
+
 builder.UseOrleans(siloBuilder =>
 {
     siloBuilder.Configure<ClusterOptions>(clusterOptions =>
@@ -53,13 +60,13 @@ builder.UseOrleans(siloBuilder =>
     siloBuilder.UseAdoNetClustering(clusteringOptions =>
     {
         clusteringOptions.Invariant = OrleansDatabaseInvariant;
-        clusteringOptions.ConnectionString = connectionString;
+        clusteringOptions.ConnectionString = orleansConnectionString;
     });
 
     siloBuilder.AddAdoNetGrainStorage(auctionEngineOptions.StorageProviderName, storageOptions =>
     {
         storageOptions.Invariant = OrleansDatabaseInvariant;
-        storageOptions.ConnectionString = connectionString;
+        storageOptions.ConnectionString = orleansConnectionString;
     });
 
     siloBuilder.ConfigureEndpoints(
@@ -69,6 +76,11 @@ builder.UseOrleans(siloBuilder =>
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    await OrleansDatabaseProvisioner.EnsureSchemaAsync(connectionString, app.Logger).ConfigureAwait(false);
+}
+
 app.MapDefaultEndpoints();
 
-app.Run();
+await app.RunAsync().ConfigureAwait(false);

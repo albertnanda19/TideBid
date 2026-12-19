@@ -8,6 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Database\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TideBid.AuctionEngine.Contracts\TideBid.AuctionEngine.Contracts.csproj" />
     <ProjectReference Include="..\TideBid.ServiceDefaults\TideBid.ServiceDefaults.csproj" />
   </ItemGroup>
