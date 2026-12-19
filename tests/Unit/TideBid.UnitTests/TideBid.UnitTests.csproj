@@ -4,9 +4,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
     <SolutionDir Condition="'$(SolutionDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\</SolutionDir>
-    <SolutionName Condition="'$(SolutionName)' == ''">TideBid</SolutionName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +16,7 @@
     <PackageReference Include="Bogus" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks.Contracts\TideBid.BuildingBlocks.Contracts.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
