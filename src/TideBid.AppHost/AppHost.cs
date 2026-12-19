@@ -5,8 +5,8 @@ var keycloakAdminPassword = builder.AddParameter("keycloak-admin-password", secr
 var keycloakTestPassword = builder.AddParameter("keycloak-test-password", secret: true);
 
 var postgres = builder.AddPostgres("postgres", password: postgresPassword)
-    .WithDataVolume()
-    .WithImageTag("17.7-alpine");
+    .WithImageTag("17.7-alpine")
+    .WithDataVolume();
 var database = postgres.AddDatabase("tidebid");
 
 var rabbitmq = builder.AddRabbitMQ("rabbitmq")
