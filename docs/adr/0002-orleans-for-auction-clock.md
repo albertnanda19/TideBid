@@ -18,7 +18,7 @@ Each lot is represented by a single grain that owns the clock state for that lot
 
 The server is the only source of time and price. Tick times and prices are computed inside the grain from an injected `TimeProvider`; clients only display values and send back the tick they saw when taking a lot. Because price is a deterministic function of elapsed time, ticks themselves are derived by calculation rather than stored as events. Grain state is sufficient to resume a clock on another silo after a failure, so a lot can fail over without losing its place in the auction.
 
-This record decides the use of Orleans and the grain-per-lot model only. The selection of clustering, grain storage, and streaming providers is deferred to a separate decision.
+This record decides the use of Orleans and the grain-per-lot model. Clustering and grain storage use the ADO.NET provider on PostgreSQL as recorded in [ADR 0006](0006-orleans-adonet-postgres-provider.md); the streaming provider remains a separate decision.
 
 ## Consequences
 
@@ -32,4 +32,4 @@ Negative:
 
 - The engine is a separate service with its own operational surface, and the API depends on it for the core auction interaction.
 - Developers must reason in terms of grain activations, message ordering, and at-least-once delivery rather than plain request handling.
-- The deferred provider choices (clustering, storage, streaming) still need a dedicated decision before the engine can be deployed.
+- The streaming provider choice still needs a dedicated decision; clustering and grain storage are settled by ADR 0006.
