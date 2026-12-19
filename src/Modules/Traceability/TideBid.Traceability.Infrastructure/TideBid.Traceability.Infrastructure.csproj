@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <ProjectReference Include="..\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />
+    <ProjectReference Include="..\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

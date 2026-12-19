@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <ProjectReference Include="..\TideBid.Traceability.Contracts\TideBid.Traceability.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

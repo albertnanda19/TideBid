@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
+    <ProjectReference Include="..\TideBid.Wallet.Contracts\TideBid.Wallet.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

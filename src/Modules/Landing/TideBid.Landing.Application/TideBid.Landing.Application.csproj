@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />
+    <ProjectReference Include="..\TideBid.Landing.Contracts\TideBid.Landing.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>
