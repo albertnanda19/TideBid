@@ -7,60 +7,56 @@
     <Project Path="src/TideBid.ServiceDefaults/TideBid.ServiceDefaults.csproj" />
     <Project Path="src/TideBid.Web.Client/TideBid.Web.Client.csproj" />
     <Project Path="src/TideBid.Web/TideBid.Web.csproj" />
-    <Folder Name="/src/BuildingBlocks/">
-      <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks.Contracts/TideBid.BuildingBlocks.Contracts.csproj" />
-      <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks/TideBid.BuildingBlocks.csproj" />
-    </Folder>
-    <Folder Name="/src/Modules/">
-      <Folder Name="/src/Modules/Landing/">
-        <Project Path="src/Modules/Landing/TideBid.Landing.Application/TideBid.Landing.Application.csproj" />
-        <Project Path="src/Modules/Landing/TideBid.Landing.Contracts/TideBid.Landing.Contracts.csproj" />
-        <Project Path="src/Modules/Landing/TideBid.Landing.Domain/TideBid.Landing.Domain.csproj" />
-        <Project Path="src/Modules/Landing/TideBid.Landing.Infrastructure/TideBid.Landing.Infrastructure.csproj" />
-      </Folder>
-      <Folder Name="/src/Modules/Settlement/">
-        <Project Path="src/Modules/Settlement/TideBid.Settlement.Application/TideBid.Settlement.Application.csproj" />
-        <Project Path="src/Modules/Settlement/TideBid.Settlement.Contracts/TideBid.Settlement.Contracts.csproj" />
-        <Project Path="src/Modules/Settlement/TideBid.Settlement.Domain/TideBid.Settlement.Domain.csproj" />
-        <Project Path="src/Modules/Settlement/TideBid.Settlement.Infrastructure/TideBid.Settlement.Infrastructure.csproj" />
-      </Folder>
-      <Folder Name="/src/Modules/Traceability/">
-        <Project Path="src/Modules/Traceability/TideBid.Traceability.Application/TideBid.Traceability.Application.csproj" />
-        <Project Path="src/Modules/Traceability/TideBid.Traceability.Contracts/TideBid.Traceability.Contracts.csproj" />
-        <Project Path="src/Modules/Traceability/TideBid.Traceability.Domain/TideBid.Traceability.Domain.csproj" />
-        <Project Path="src/Modules/Traceability/TideBid.Traceability.Infrastructure/TideBid.Traceability.Infrastructure.csproj" />
-      </Folder>
-      <Folder Name="/src/Modules/Wallet/">
-        <Project Path="src/Modules/Wallet/TideBid.Wallet.Application/TideBid.Wallet.Application.csproj" />
-        <Project Path="src/Modules/Wallet/TideBid.Wallet.Contracts/TideBid.Wallet.Contracts.csproj" />
-        <Project Path="src/Modules/Wallet/TideBid.Wallet.Domain/TideBid.Wallet.Domain.csproj" />
-        <Project Path="src/Modules/Wallet/TideBid.Wallet.Infrastructure/TideBid.Wallet.Infrastructure.csproj" />
-      </Folder>
-    </Folder>
-    <Folder Name="/src/Simulators/">
-      <Project Path="src/Simulators/TideBid.Simulator.Bidders/TideBid.Simulator.Bidders.csproj" />
-      <Project Path="src/Simulators/TideBid.Simulator.ColdChain/TideBid.Simulator.ColdChain.csproj" />
-      <Project Path="src/Simulators/TideBid.Simulator.Fleet/TideBid.Simulator.Fleet.csproj" />
-    </Folder>
   </Folder>
-  <Folder Name="/tests/">
-    <Folder Name="/tests/Architecture/">
-      <Project Path="tests/Architecture/TideBid.ArchitectureTests/TideBid.ArchitectureTests.csproj" />
-    </Folder>
-    <Folder Name="/tests/EndToEnd/">
-      <Project Path="tests/EndToEnd/TideBid.EndToEndTests/TideBid.EndToEndTests.csproj" />
-    </Folder>
-    <Folder Name="/tests/Integration/">
-      <Project Path="tests/Integration/TideBid.IntegrationTests/TideBid.IntegrationTests.csproj" />
-    </Folder>
-    <Folder Name="/tests/Load/">
-      <Project Path="tests/Load/TideBid.LoadTests/TideBid.LoadTests.csproj" />
-    </Folder>
-    <Folder Name="/tests/Property/">
-      <Project Path="tests/Property/TideBid.PropertyTests/TideBid.PropertyTests.csproj" />
-    </Folder>
-    <Folder Name="/tests/Unit/">
-      <Project Path="tests/Unit/TideBid.UnitTests/TideBid.UnitTests.csproj" />
-    </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks.Contracts/TideBid.BuildingBlocks.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks/TideBid.BuildingBlocks.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Landing/">
+    <Project Path="src/Modules/Landing/TideBid.Landing.Application/TideBid.Landing.Application.csproj" />
+    <Project Path="src/Modules/Landing/TideBid.Landing.Contracts/TideBid.Landing.Contracts.csproj" />
+    <Project Path="src/Modules/Landing/TideBid.Landing.Domain/TideBid.Landing.Domain.csproj" />
+    <Project Path="src/Modules/Landing/TideBid.Landing.Infrastructure/TideBid.Landing.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Settlement/">
+    <Project Path="src/Modules/Settlement/TideBid.Settlement.Application/TideBid.Settlement.Application.csproj" />
+    <Project Path="src/Modules/Settlement/TideBid.Settlement.Contracts/TideBid.Settlement.Contracts.csproj" />
+    <Project Path="src/Modules/Settlement/TideBid.Settlement.Domain/TideBid.Settlement.Domain.csproj" />
+    <Project Path="src/Modules/Settlement/TideBid.Settlement.Infrastructure/TideBid.Settlement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Traceability/">
+    <Project Path="src/Modules/Traceability/TideBid.Traceability.Application/TideBid.Traceability.Application.csproj" />
+    <Project Path="src/Modules/Traceability/TideBid.Traceability.Contracts/TideBid.Traceability.Contracts.csproj" />
+    <Project Path="src/Modules/Traceability/TideBid.Traceability.Domain/TideBid.Traceability.Domain.csproj" />
+    <Project Path="src/Modules/Traceability/TideBid.Traceability.Infrastructure/TideBid.Traceability.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Wallet/">
+    <Project Path="src/Modules/Wallet/TideBid.Wallet.Application/TideBid.Wallet.Application.csproj" />
+    <Project Path="src/Modules/Wallet/TideBid.Wallet.Contracts/TideBid.Wallet.Contracts.csproj" />
+    <Project Path="src/Modules/Wallet/TideBid.Wallet.Domain/TideBid.Wallet.Domain.csproj" />
+    <Project Path="src/Modules/Wallet/TideBid.Wallet.Infrastructure/TideBid.Wallet.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Simulators/">
+    <Project Path="src/Simulators/TideBid.Simulator.Bidders/TideBid.Simulator.Bidders.csproj" />
+    <Project Path="src/Simulators/TideBid.Simulator.ColdChain/TideBid.Simulator.ColdChain.csproj" />
+    <Project Path="src/Simulators/TideBid.Simulator.Fleet/TideBid.Simulator.Fleet.csproj" />
+  </Folder>
+  <Folder Name="/tests/Architecture/">
+    <Project Path="tests/Architecture/TideBid.ArchitectureTests/TideBid.ArchitectureTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/EndToEnd/">
+    <Project Path="tests/EndToEnd/TideBid.EndToEndTests/TideBid.EndToEndTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Integration/">
+    <Project Path="tests/Integration/TideBid.IntegrationTests/TideBid.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Load/">
+    <Project Path="tests/Load/TideBid.LoadTests/TideBid.LoadTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Property/">
+    <Project Path="tests/Property/TideBid.PropertyTests/TideBid.PropertyTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Unit/">
+    <Project Path="tests/Unit/TideBid.UnitTests/TideBid.UnitTests.csproj" />
   </Folder>
 </Solution>
