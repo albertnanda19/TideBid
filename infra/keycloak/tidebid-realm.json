@@ -66,6 +66,7 @@
       "frontchannelLogout": true,
       "redirectUris": ["http://localhost:*/*"],
       "webOrigins": ["*"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
       "defaultClientScopes": ["tidebid-api", "profile", "email", "roles", "web-origins", "acr"],
       "optionalClientScopes": []
     },
@@ -118,7 +119,7 @@
       "authorizationServicesEnabled": false,
       "redirectUris": [],
       "webOrigins": [],
-      "defaultClientScopes": ["profile", "email", "roles"],
+      "defaultClientScopes": ["tidebid-api", "profile", "email", "roles"],
       "optionalClientScopes": ["offline_access"]
     }
   ],
