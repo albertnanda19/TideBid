@@ -49,7 +49,11 @@ jobs:
             tests/Architecture/TideBid.ArchitectureTests/TideBid.ArchitectureTests.csproj \
             tests/Property/TideBid.PropertyTests/TideBid.PropertyTests.csproj; do
             prefix=$(basename "$project" .csproj)
-            dotnet test "$project" --nologo -- --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "$prefix"
+            if [ "$prefix" = "TideBid.ArchitectureTests" ]; then
+              dotnet test "$project" --nologo
+            else
+              dotnet test "$project" --nologo -- --coverlet --coverlet-output-format cobertura --coverlet-file-prefix "$prefix"
+            fi
           done
       - name: Upload test results
         if: ${{ !cancelled() }}
