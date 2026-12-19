@@ -1,15 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <CentralPackageVersionOverrideEnabled>true</CentralPackageVersionOverrideEnabled>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Http" />
     <PackageReference Include="Asp.Versioning.OpenApi" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="Microsoft.Bcl.Cryptography" VersionOverride="10.0.16" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 
