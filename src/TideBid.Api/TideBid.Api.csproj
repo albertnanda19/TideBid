@@ -10,7 +10,6 @@
     <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
-    <PackageReference Include="Npgsql" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="WolverineFx.Marten" />
     <PackageReference Include="WolverineFx.Postgresql" />

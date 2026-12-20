@@ -12,7 +12,6 @@
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="coverlet.MTP" />
     <PackageReference Include="NetArchTest.Rules" />
-    <PackageReference Include="Npgsql" />
     <ProjectReference Include="..\..\..\src\TideBid.Api\TideBid.Api.csproj" />
     <ProjectReference Include="..\..\..\src\TideBid.AuctionEngine\TideBid.AuctionEngine.csproj" />
     <ProjectReference Include="..\..\..\src\TideBid.AuctionEngine.Contracts\TideBid.AuctionEngine.Contracts.csproj" />
