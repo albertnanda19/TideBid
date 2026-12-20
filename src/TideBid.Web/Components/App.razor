@@ -1,4 +1,6 @@
 @using System.Globalization
+@using Microsoft.AspNetCore.Http
+@using TideBid.Web.Security
 
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
@@ -11,7 +13,7 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["TideBid.Web.styles.css"]" />
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
-    <ImportMap />
+    <ImportMap nonce="@Nonce" />
     <HeadOutlet />
 </head>
 
@@ -23,3 +25,10 @@
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? Nonce => HttpContext is null ? null : SecurityHeadersExtensions.GetNonce(HttpContext);
+}
