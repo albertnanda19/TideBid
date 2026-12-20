@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TideBid.Api.Idempotency;
+using TideBid.IntegrationTests.Api;
+using TideBid.IntegrationTests.Idempotency;
+using TideBid.Landing.Application.Landings;
+using Wolverine;
+
+namespace TideBid.IntegrationTests.Landing;
+
+internal sealed class LandingTestApiFactory : TideBidApiFactory
+{
+    public static readonly DateTimeOffset InitialNow = new(2026, 1, 2, 4, 0, 0, TimeSpan.Zero);
+
+    public InMemoryLandingRepository LandingRepository { get; } = new();
+
+    public InMemoryIdempotencyStore IdempotencyStore { get; } = new();
+
+    public MutableTimeProvider TimeProvider { get; } = new(InitialNow);
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        base.ConfigureWebHost(builder);
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<ILandingRepository>();
+            services.AddSingleton<ILandingRepository>(LandingRepository);
+            services.RemoveAll<IIdempotencyStore>();
+            services.AddSingleton<IIdempotencyStore>(IdempotencyStore);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(TimeProvider);
+            services.AddAuthentication(LandingTestAuthenticationHandler.SchemeName)
+                .AddScheme<AuthenticationSchemeOptions, LandingTestAuthenticationHandler>(LandingTestAuthenticationHandler.SchemeName, _ => { });
+            services.PostConfigure<AuthenticationOptions>(options =>
+            {
+                options.DefaultScheme = LandingTestAuthenticationHandler.SchemeName;
+                options.DefaultAuthenticateScheme = LandingTestAuthenticationHandler.SchemeName;
+                options.DefaultChallengeScheme = LandingTestAuthenticationHandler.SchemeName;
+                options.DefaultForbidScheme = LandingTestAuthenticationHandler.SchemeName;
+            });
+            services.AddWolverine(options => options.Discovery.IncludeAssembly(typeof(ILandingRepository).Assembly));
+        });
+    }
+}

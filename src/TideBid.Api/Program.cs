@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using TideBid.Api.Endpoints;
+using TideBid.Api.Endpoints.Landing;
 using TideBid.Api.Errors;
 using TideBid.Api.Http;
+using TideBid.Api.Idempotency;
 using TideBid.Api.Persistence;
 using TideBid.Api.Realtime;
 using TideBid.Api.Security;
@@ -24,6 +26,7 @@ builder.Services.AddVersionedApi();
 builder.Services.AddKeycloakAuthentication(builder.Configuration);
 builder.Services.AddApiCors(builder.Configuration);
 builder.Services.AddApiRateLimiting();
+builder.Services.AddApiIdempotency(builder.Configuration);
 
 bool infrastructureEnabled = builder.AddApiInfrastructure();
 builder.Services.AddApiRealtime(builder.Configuration, infrastructureEnabled);
@@ -40,9 +43,11 @@ app.UseCors(ApiHttpExtensions.CorsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+app.UseApiIdempotency();
 
 var version1 = app.NewVersionedApi().MapGroup("/api/v{version:apiVersion}").HasApiVersion(1.0);
 version1.MapSystemProbe();
+version1.MapLandings();
 
 app.MapVersionedDocumentation();
 app.MapAuctionHub();
