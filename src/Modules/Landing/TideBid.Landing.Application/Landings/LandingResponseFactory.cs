@@ -1,25 +1,15 @@
-using TideBid.Landing.Domain.Landings;
+using TideBid.Landing.Contracts.Landings;
 using LandingAggregate = TideBid.Landing.Domain.Landings.Landing;
 
 namespace TideBid.Landing.Application.Landings;
 
-public sealed record LandingResponse(
-    LandingId LandingId,
-    string VesselName,
-    string VesselRegistrationNumber,
-    string SkipperName,
-    string CatchZoneCode,
-    DateTimeOffset LandedAtUtc,
-    DateTimeOffset RecordedAtUtc,
-    string RecordedBy,
-    bool IsSealed,
-    long Version)
+public static class LandingResponseFactory
 {
     public static LandingResponse FromLanding(LandingAggregate landing)
     {
         ArgumentNullException.ThrowIfNull(landing);
         return new LandingResponse(
-            landing.Id,
+            landing.Id.Value,
             landing.Vessel.Name,
             landing.Vessel.RegistrationNumber,
             landing.Skipper.Name,

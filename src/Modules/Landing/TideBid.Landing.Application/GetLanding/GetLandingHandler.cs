@@ -1,5 +1,6 @@
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.Landing.Application.GetLanding;
@@ -16,14 +17,14 @@ public sealed class GetLandingHandler
     public async Task<Result<LandingResponse>> HandleAsync(GetLandingQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (query.LandingId.Value == Guid.Empty)
+        if (query.LandingId == Guid.Empty)
         {
             return Result<LandingResponse>.Failure(Error.Validation(
                 LandingErrorCodes.IdRequired,
                 "Landing id is required."));
         }
 
-        var landing = await _repository.LoadAsync(query.LandingId, cancellationToken).ConfigureAwait(false);
+        var landing = await _repository.LoadAsync(LandingId.FromGuid(query.LandingId), cancellationToken).ConfigureAwait(false);
         if (landing is null)
         {
             return Result<LandingResponse>.Failure(Error.NotFound(
@@ -31,6 +32,6 @@ public sealed class GetLandingHandler
                 "Landing was not found."));
         }
 
-        return Result<LandingResponse>.Success(LandingResponse.FromLanding(landing));
+        return Result<LandingResponse>.Success(LandingResponseFactory.FromLanding(landing));
     }
 }

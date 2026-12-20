@@ -1,5 +1,6 @@
 using FluentValidation;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.Landing.Application.RecordLanding;

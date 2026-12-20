@@ -1,6 +1,7 @@
 using FluentValidation;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 using LandingAggregate = TideBid.Landing.Domain.Landings.Landing;
 
@@ -65,6 +66,6 @@ public sealed class RecordLandingHandler
             return Result<LandingResponse>.Failure(appended.Errors);
         }
 
-        return Result<LandingResponse>.Success(LandingResponse.FromLanding(landing));
+        return Result<LandingResponse>.Success(LandingResponseFactory.FromLanding(landing));
     }
 }

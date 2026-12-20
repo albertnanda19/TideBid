@@ -6,6 +6,7 @@ using TideBid.BuildingBlocks.Domain;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.CorrectLanding;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 using LandingAggregate = TideBid.Landing.Domain.Landings.Landing;
 
@@ -37,7 +38,7 @@ public sealed class CorrectLandingHandlerTests
                 return Result<long>.Success(capturedExpected + capturedEvents.Count);
             });
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
+        var command = new CorrectLandingCommand(_id.Value, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -61,7 +62,7 @@ public sealed class CorrectLandingHandlerTests
         var repository = Substitute.For<ILandingRepository>();
         repository.LoadAsync(Arg.Any<LandingId>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<LandingAggregate?>(null));
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
+        var command = new CorrectLandingCommand(_id.Value, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -79,7 +80,7 @@ public sealed class CorrectLandingHandlerTests
         landing.ClearDomainEvents();
         var repository = CreateRepositoryReturning(landing);
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 2);
+        var command = new CorrectLandingCommand(_id.Value, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 2);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -94,7 +95,7 @@ public sealed class CorrectLandingHandlerTests
     {
         var repository = CreateRepositoryReturning(RestoredLanding());
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 99);
+        var command = new CorrectLandingCommand(_id.Value, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 99);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -109,7 +110,7 @@ public sealed class CorrectLandingHandlerTests
     {
         var repository = CreateRepositoryReturning(RestoredLanding());
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, " KM Sinar ", "REG-001", "Budi", "571", "2026-01-02T10:00:00+07:00", "officer-2", 1);
+        var command = new CorrectLandingCommand(_id.Value, " KM Sinar ", "REG-001", "Budi", "571", "2026-01-02T10:00:00+07:00", "officer-2", 1);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -123,7 +124,7 @@ public sealed class CorrectLandingHandlerTests
     {
         var repository = Substitute.For<ILandingRepository>();
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(LandingId.Empty, "", "REG-001", "Budi", "571", "2026-01-02T03:00:00Z", "", 0);
+        var command = new CorrectLandingCommand(Guid.Empty, "", "REG-001", "Budi", "571", "2026-01-02T03:00:00Z", "", 0);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
@@ -142,7 +143,7 @@ public sealed class CorrectLandingHandlerTests
         repository.AppendAsync(Arg.Any<LandingId>(), Arg.Any<long>(), Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
             .Returns(Result<long>.Failure(Error.Conflict(LandingErrorCodes.VersionConflict, "The landing was changed after the expected version.")));
         var handler = CreateHandler(repository);
-        var command = new CorrectLandingCommand(_id, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
+        var command = new CorrectLandingCommand(_id.Value, "KM Baru", "REG-002", "Andi", "712", "2026-01-02T02:00:00Z", "officer-2", 1);
 
         var result = await handler.HandleAsync(command, CancellationToken.None);
 

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Primitives;
 using Shouldly;
 using TideBid.Landing.Application.CorrectLanding;
 using TideBid.Landing.Application.RecordLanding;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Infrastructure;
 
 namespace TideBid.UnitTests.Landing;

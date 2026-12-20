@@ -1,9 +1,7 @@
-using TideBid.Landing.Domain.Landings;
-
-namespace TideBid.Landing.Application.CorrectLanding;
+namespace TideBid.Landing.Contracts.Landings;
 
 public sealed record CorrectLandingCommand(
-    LandingId LandingId,
+    Guid LandingId,
     string? VesselName,
     string? VesselRegistrationNumber,
     string? SkipperName,

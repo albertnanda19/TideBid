@@ -7,6 +7,7 @@ using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.GetLanding;
 using TideBid.Landing.Application.Landings;
 using TideBid.Landing.Application.SealLanding;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 using LandingAggregate = TideBid.Landing.Domain.Landings.Landing;
 
@@ -117,10 +118,10 @@ public sealed class SealAndGetLandingHandlerTests
         var repository = CreateRepositoryReturning(RestoredLanding());
         var handler = new GetLandingHandler(repository);
 
-        var result = await handler.HandleAsync(new GetLandingQuery(_id), CancellationToken.None);
+        var result = await handler.HandleAsync(new GetLandingQuery(_id.Value), CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
-        result.Value.LandingId.ShouldBe(_id);
+        result.Value.LandingId.ShouldBe(_id.Value);
         result.Value.VesselName.ShouldBe("KM Sinar");
         result.Value.VesselRegistrationNumber.ShouldBe("REG-001");
         result.Value.SkipperName.ShouldBe("Budi");
@@ -139,7 +140,7 @@ public sealed class SealAndGetLandingHandlerTests
         repository.LoadAsync(Arg.Any<LandingId>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<LandingAggregate?>(null));
         var handler = new GetLandingHandler(repository);
 
-        var result = await handler.HandleAsync(new GetLandingQuery(_id), CancellationToken.None);
+        var result = await handler.HandleAsync(new GetLandingQuery(_id.Value), CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Errors[0].Code.ShouldBe(LandingErrorCodes.NotFound);
@@ -152,7 +153,7 @@ public sealed class SealAndGetLandingHandlerTests
         var repository = Substitute.For<ILandingRepository>();
         var handler = new GetLandingHandler(repository);
 
-        var result = await handler.HandleAsync(new GetLandingQuery(LandingId.Empty), CancellationToken.None);
+        var result = await handler.HandleAsync(new GetLandingQuery(Guid.Empty), CancellationToken.None);
 
         result.IsFailure.ShouldBeTrue();
         result.Errors[0].Code.ShouldBe(LandingErrorCodes.IdRequired);

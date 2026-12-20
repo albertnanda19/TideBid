@@ -1,4 +1,4 @@
-namespace TideBid.Landing.Application.RecordLanding;
+namespace TideBid.Landing.Contracts.Landings;
 
 public sealed record RecordLandingCommand(
     string? VesselName,

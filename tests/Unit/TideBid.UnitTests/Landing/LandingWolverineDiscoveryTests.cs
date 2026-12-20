@@ -9,9 +9,8 @@ using NSubstitute;
 using Shouldly;
 using TideBid.BuildingBlocks.Domain;
 using TideBid.BuildingBlocks.Results;
-using TideBid.Landing.Application.GetLanding;
 using TideBid.Landing.Application.Landings;
-using TideBid.Landing.Application.RecordLanding;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 using TideBid.Landing.Infrastructure;
 using Wolverine;
@@ -72,7 +71,7 @@ public sealed class LandingWolverineDiscoveryTests
                 Arg.Any<CancellationToken>());
 
             var missing = await bus.InvokeAsync<Result<LandingResponse>>(
-                new GetLandingQuery(LandingId.FromGuid(Guid.Parse("01890f3a-7c2d-7e1a-9b3c-1234567890ab"))), TestContext.Current.CancellationToken);
+                new GetLandingQuery(Guid.Parse("01890f3a-7c2d-7e1a-9b3c-1234567890ab")), TestContext.Current.CancellationToken);
 
             missing.IsFailure.ShouldBeTrue();
             missing.Errors[0].Code.ShouldBe(LandingErrorCodes.NotFound);

@@ -127,7 +127,10 @@ internal static class ProductionCatalog
         var forbidden = CrossModuleForbiddenNamespaces(module, "Contracts").ToList();
         foreach (string layer in _layers)
         {
-            forbidden.Add(ModuleAssemblyName(module, layer));
+            if (!string.Equals(layer, "Contracts", StringComparison.Ordinal))
+            {
+                forbidden.Add(ModuleAssemblyName(module, layer));
+            }
         }
 
         forbidden.Add("TideBid.Api");

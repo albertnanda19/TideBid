@@ -1,6 +1,7 @@
 using FluentValidation;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.Landing.Application.CorrectLanding;
@@ -47,7 +48,7 @@ public sealed class CorrectLandingHandler
             return Result<LandingResponse>.Failure(declaration.Errors);
         }
 
-        var landing = await _repository.LoadAsync(command.LandingId, cancellationToken).ConfigureAwait(false);
+        var landing = await _repository.LoadAsync(LandingId.FromGuid(command.LandingId), cancellationToken).ConfigureAwait(false);
         if (landing is null)
         {
             return Result<LandingResponse>.Failure(Error.NotFound(
@@ -74,6 +75,6 @@ public sealed class CorrectLandingHandler
             }
         }
 
-        return Result<LandingResponse>.Success(LandingResponse.FromLanding(landing));
+        return Result<LandingResponse>.Success(LandingResponseFactory.FromLanding(landing));
     }
 }

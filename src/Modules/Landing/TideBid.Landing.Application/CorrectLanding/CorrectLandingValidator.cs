@@ -1,5 +1,6 @@
 using FluentValidation;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.Landing.Application.CorrectLanding;
@@ -13,7 +14,7 @@ public sealed class CorrectLandingValidator : AbstractValidator<CorrectLandingCo
         ArgumentNullException.ThrowIfNull(timeProvider);
         _timeProvider = timeProvider;
         RuleFor(command => command.LandingId)
-            .Must(id => id.Value != Guid.Empty)
+            .Must(id => id != Guid.Empty)
             .WithErrorCode(LandingErrorCodes.IdRequired)
             .WithMessage("Landing id is required.");
         RuleFor(command => command).Custom((command, context) =>

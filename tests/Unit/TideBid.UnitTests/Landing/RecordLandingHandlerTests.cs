@@ -6,6 +6,7 @@ using TideBid.BuildingBlocks.Domain;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
 using TideBid.Landing.Application.RecordLanding;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.UnitTests.Landing;
@@ -38,7 +39,7 @@ public sealed class RecordLandingHandlerTests
         var result = await handler.HandleAsync(command, CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
-        result.Value.LandingId.ShouldBe(capturedId);
+        result.Value.LandingId.ShouldBe(capturedId.Value);
         capturedId.Value.ShouldNotBe(Guid.Empty);
         capturedId.Value.ToString()[14].ShouldBe('7');
         capturedExpected.ShouldBe(0);

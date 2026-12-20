@@ -1,5 +1,6 @@
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 
 namespace TideBid.Landing.Application.SealLanding;
@@ -61,6 +62,6 @@ public sealed class SealLandingHandler
             }
         }
 
-        return Result<LandingResponse>.Success(LandingResponse.FromLanding(landing));
+        return Result<LandingResponse>.Success(LandingResponseFactory.FromLanding(landing));
     }
 }
