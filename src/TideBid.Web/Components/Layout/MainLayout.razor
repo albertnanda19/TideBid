@@ -14,13 +14,13 @@
         <AuthorizeView>
             <Authorized>
                 <MudText Typo="Typo.body2" Class="mr-2">@context.User.Identity?.Name</MudText>
-                <form method="post" action="/auth/logout">
+                <form method="post" action="/auth/logout" data-enhance-nav="false">
                     <AntiforgeryToken />
                     <MudButton ButtonType="ButtonType.Submit" Color="Color.Inherit">@Localizer["Logout"]</MudButton>
                 </form>
             </Authorized>
             <NotAuthorized>
-                <MudButton Href="/auth/login" Color="Color.Inherit">@Localizer["Login"]</MudButton>
+                <MudButton Href="/auth/login" Color="Color.Inherit" data-enhance-nav="false">@Localizer["Login"]</MudButton>
             </NotAuthorized>
         </AuthorizeView>
         <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" Color="Color.Inherit" OnClick="ToggleTheme" aria-label="@Localizer["ToggleTheme"]" />

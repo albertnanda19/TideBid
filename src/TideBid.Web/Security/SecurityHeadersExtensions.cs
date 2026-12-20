@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace TideBid.Web.Security;
 
@@ -31,6 +33,9 @@ internal static class SecurityHeadersExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        string authorityOrigin = CreateAuthorityOrigin(
+            app.ApplicationServices.GetRequiredService<IOptions<KeycloakOptions>>().Value.Authority);
+
         return app.Use(async (context, next) =>
         {
             string nonce = CreateNonce();
@@ -39,9 +44,24 @@ internal static class SecurityHeadersExtensions
             context.Response.Headers[FrameOptionsHeader] = FrameOptionsValue;
             context.Response.Headers[ReferrerPolicyHeader] = ReferrerPolicyValue;
             context.Response.Headers[PermissionsPolicyHeader] = PermissionsPolicyValue;
-            context.Response.Headers[ContentSecurityPolicyHeader] = CreateContentSecurityPolicy(nonce);
+            context.Response.Headers[ContentSecurityPolicyHeader] = CreateContentSecurityPolicy(nonce, authorityOrigin);
             await next().ConfigureAwait(false);
         });
+    }
+
+    internal static string CreateAuthorityOrigin(string authority)
+    {
+        ArgumentNullException.ThrowIfNull(authority);
+
+        if (!Uri.TryCreate(authority, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new ArgumentException(
+                "Keycloak:Authority must be an absolute http or https URI. Set the Keycloak__Authority environment variable.",
+                nameof(authority));
+        }
+
+        return $"{uri.Scheme}://{uri.Authority}";
     }
 
     internal static string CreateNonce()
@@ -49,11 +69,12 @@ internal static class SecurityHeadersExtensions
         return WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
     }
 
-    internal static string CreateContentSecurityPolicy(string nonce)
+    internal static string CreateContentSecurityPolicy(string nonce, string authorityOrigin)
     {
         ArgumentNullException.ThrowIfNull(nonce);
+        ArgumentNullException.ThrowIfNull(authorityOrigin);
 
-        return $"default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+        return $"default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' {authorityOrigin}";
     }
 
     internal static string? GetNonce(HttpContext context)
