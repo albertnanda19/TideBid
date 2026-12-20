@@ -153,6 +153,20 @@ dotnet build TideBid.slnx
 dotnet test TideBid.slnx
 ```
 
+## End-to-end smoke tests
+
+`tests/EndToEnd/TideBid.EndToEndTests` starts the full Aspire stack once (via `Aspire.Hosting.Testing`) and verifies that every resource starts, the HTTP services report healthy, and the API authentication gate behaves correctly: the system probe and the auction hub negotiation reject anonymous calls and accept tokens issued to `tidebid-simulator` (client credentials) and `tidebid-dev-cli` (password grant for test user `buyer01`). The tests only read; they do not write business data. They are not run by CI because they need a container runtime and the full stack.
+
+The test fixture reads the AppHost parameter values from `Parameters__<name>` environment variables, fails fast with a clear message when they are missing, and refuses to run while another TideBid stack is already using the container runtime. Provide the values from your local secret store (never print or commit them), make sure no TideBid containers are running, then run only this project:
+
+```bash
+env \
+  "Parameters__postgres-password=<value-from-your-secret-store>" \
+  "Parameters__keycloak-admin-password=<value-from-your-secret-store>" \
+  "Parameters__keycloak-test-password=<value-from-your-secret-store>" \
+  dotnet test tests/EndToEnd/TideBid.EndToEndTests/TideBid.EndToEndTests.csproj
+```
+
 ## How the auction works
 
 1. A lot is registered at the quay, weighed, and graded.
