@@ -15,6 +15,8 @@
     <PackageReference Include="Verify.XunitV3" />
     <PackageReference Include="Bogus" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" />
     <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
     <ProjectReference Include="..\..\..\src\BuildingBlocks\TideBid.BuildingBlocks.Contracts\TideBid.BuildingBlocks.Contracts.csproj" />
     <ProjectReference Include="..\..\..\src\TideBid.Web\TideBid.Web.csproj" />
@@ -24,6 +26,7 @@
     <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Application\TideBid.Landing.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Application\TideBid.Wallet.Application.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Application\TideBid.Settlement.Application.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />

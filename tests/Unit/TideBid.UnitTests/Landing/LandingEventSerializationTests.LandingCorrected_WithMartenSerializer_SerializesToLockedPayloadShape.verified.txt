@@ -1,0 +1,1 @@
+﻿{"LandingId":{"Value":"01890f3a-7c2d-7e1a-9b3c-1234567890ab"},"VesselName":"KM Baru","VesselRegistrationNumber":"REG-002","SkipperName":"Andi","CatchZoneCode":"712","LandedAtUtc":"2026-01-02T03:00:00+00:00","CorrectedAtUtc":"2026-01-02T05:00:00+00:00","CorrectedBy":"officer-2"}

@@ -1,0 +1,1 @@
+﻿{"LandingId":{"Value":"01890f3a-7c2d-7e1a-9b3c-1234567890ab"},"VesselName":"KM Sinar","VesselRegistrationNumber":"REG-001","SkipperName":"Budi","CatchZoneCode":"571","LandedAtUtc":"2026-01-02T03:00:00+00:00","RecordedAtUtc":"2026-01-02T04:00:00+00:00","RecordedBy":"officer-1"}
