@@ -70,6 +70,43 @@
       ]
     },
     {
+      "name": "profile",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "full name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-full-name-mapper",
+          "consentRequired": false,
+          "config": {
+            "id.token.claim": "true",
+            "introspection.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "user.attribute": "username",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
       "name": "tidebid-api",
       "description": "Audience tidebid-api",
       "protocol": "openid-connect",
@@ -101,6 +138,7 @@
       "name": "TideBid Web",
       "protocol": "openid-connect",
       "enabled": true,
+      "clientAuthenticatorType": "none",
       "publicClient": true,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
@@ -108,9 +146,15 @@
       "serviceAccountsEnabled": false,
       "authorizationServicesEnabled": false,
       "frontchannelLogout": true,
-      "redirectUris": ["http://localhost:*/*"],
-      "webOrigins": ["*"],
-      "attributes": { "pkce.code.challenge.method": "S256" },
+      "redirectUris": [
+        "http://localhost:5034/signin-oidc",
+        "http://localhost:5034/signout-callback-oidc"
+      ],
+      "webOrigins": ["http://localhost:5034"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5034/signout-callback-oidc"
+      },
       "defaultClientScopes": ["tidebid-api", "profile", "email", "roles", "web-origins", "acr"],
       "optionalClientScopes": []
     },

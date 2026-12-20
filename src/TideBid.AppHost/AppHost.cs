@@ -70,6 +70,7 @@ auctionEngine.WithEnvironment("AuctionEngine__SiloPort", auctionEngine.GetEndpoi
 auctionEngine.WithEnvironment("AuctionEngine__GatewayPort", auctionEngine.GetEndpoint("gateway").Property(EndpointProperty.Port));
 
 var web = builder.AddDotnetProject("web", "../TideBid.Web/TideBid.Web.csproj")
+    .WithHttpEndpoint(port: 5034)
     .WithReference(api)
     .WithEnvironment("ConnectionStrings__keycloak", keycloakEndpoint)
     .WithEnvironment("Keycloak__Authority", keycloakAuthority)
