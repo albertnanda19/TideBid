@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,14 @@ internal static class SignalRRealtimeExtensions
         services.AddSingleton(sp => new UserConnectionTracker(sp.GetRequiredService<IOptions<AuctionSignalROptions>>().Value.MaxConnectionsPerUser));
 
         var signalR = services.AddSignalR();
+        services.AddSingleton<IUserIdProvider, HubUserIdProvider>();
+        services.AddSingleton<IAuthorizationHandler, HubSubjectAuthorizationHandler>();
+        services.AddAuthorizationBuilder()
+            .AddPolicy(HubSubjectRequirement.PolicyName, policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.Requirements.Add(new HubSubjectRequirement());
+            });
         if (infrastructureEnabled)
         {
             string connectionString = InfrastructureConnectionNames.GetRequired(configuration, InfrastructureConnectionNames.Valkey);

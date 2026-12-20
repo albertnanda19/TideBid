@@ -6,7 +6,7 @@ using TideBid.Api.Security;
 
 namespace TideBid.IntegrationTests.Api;
 
-internal sealed class TideBidApiFactory : WebApplicationFactory<Program>
+internal class TideBidApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _environment;
     private readonly bool _infrastructureEnabled;
