@@ -1,7 +1,6 @@
 @inject IStringLocalizer<AppStrings> Localizer
 
 <CascadingAuthenticationState>
-    <PersistedAuthenticationStateProvider />
     <Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="typeof(Pages.NotFound)">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">

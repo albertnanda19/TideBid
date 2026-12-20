@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -28,6 +29,7 @@ internal static class KeycloakAuthenticationExtensions
         var keycloakOptions = configuration.GetSection(KeycloakOptions.SectionName).Get<KeycloakOptions>() ?? new KeycloakOptions();
 
         services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
+        services.AddScoped<AuthenticationStateProvider, PersistedAuthenticationStateWriter>();
 
         services.AddAuthentication(options =>
         {
