@@ -52,7 +52,8 @@ internal sealed class KestrelLandingTestHost : IDisposable
             [KeycloakOptions.SectionName + ":" + nameof(KeycloakOptions.RequireHttpsMetadata)] = "false",
             [KeycloakOptions.SectionName + ":" + nameof(KeycloakOptions.Audience)] = KeycloakOptions.DefaultAudience,
             [InfrastructureOptions.SectionName + ":" + nameof(InfrastructureOptions.Enabled)] = "false",
-            [PublicWebOptions.SectionName + ":BaseUrl"] = "https://example.org"
+            [PublicWebOptions.SectionName + ":BaseUrl"] = "https://example.org",
+            [LotLabelOptions.SectionName + ":TimeZone"] = "Asia/Jakarta"
         });
         builder.ConfigureApiRequestLimits();
         builder.Services.AddApiJsonOptions();

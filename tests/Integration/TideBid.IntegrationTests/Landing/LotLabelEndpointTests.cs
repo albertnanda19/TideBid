@@ -146,6 +146,23 @@ public sealed class LotLabelEndpointTests
     }
 
     [Fact]
+    public async Task GetLotLabel_WhenLotLabelTimeZoneInvalid_Returns500WithoutLeakingValue()
+    {
+        const string sentinel = "Not/AZone-sentinel-secret";
+        using var factory = new LandingTestApiFactory(lotLabelTimeZone: sentinel);
+        using var client = factory.CreateClient();
+        string lotId = await CreateLotAsync(client);
+
+        using var response = await LandingTestRequests.SendGetLotLabelAsync(client, lotId, LandingTestRequests.OfficerAuth);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        body.ShouldNotContain(sentinel);
+        using var document = System.Text.Json.JsonDocument.Parse(body);
+        LandingTestRequests.AssertProblem(document.RootElement.Clone(), 500, "Lot.LabelTimeZoneInvalid");
+    }
+
+    [Fact]
     public async Task GetLotLabel_WhenRateLimitExceeded_Returns429WithRetryAfter()
     {
         using var factory = new LandingTestApiFactory();

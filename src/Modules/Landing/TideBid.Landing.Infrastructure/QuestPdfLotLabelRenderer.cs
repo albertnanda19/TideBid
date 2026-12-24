@@ -14,15 +14,19 @@ public sealed class QuestPdfLotLabelRenderer : ILotLabelRenderer
 
     private readonly PublicWebOptions _options;
 
+    private readonly LotLabelOptions _labelOptions;
+
     static QuestPdfLotLabelRenderer()
     {
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public QuestPdfLotLabelRenderer(PublicWebOptions options)
+    public QuestPdfLotLabelRenderer(PublicWebOptions options, LotLabelOptions labelOptions)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(labelOptions);
         _options = options;
+        _labelOptions = labelOptions;
     }
 
     public Task<Result<byte[]>> RenderAsync(LotLabel label, CancellationToken cancellationToken = default)
@@ -36,9 +40,15 @@ public sealed class QuestPdfLotLabelRenderer : ILotLabelRenderer
             return Task.FromResult(Result<byte[]>.Failure(baseUrl.Errors));
         }
 
+        var landedAt = FormatLandedAt(label.LandedAtUtc, _labelOptions.TimeZoneId);
+        if (landedAt.IsFailure)
+        {
+            return Task.FromResult(Result<byte[]>.Failure(landedAt.Errors));
+        }
+
         string qrUrl = $"{baseUrl.Value}/qr/{label.LotId}";
         byte[] qrPng = PngByteQRCodeHelper.GetQRCode(qrUrl, QRCodeGenerator.ECCLevel.Q, QrPixelsPerModule);
-        byte[] pdf = Document.Create(container => Compose(container, label, qrPng)).GeneratePdf();
+        byte[] pdf = Document.Create(container => Compose(container, label, landedAt.Value, qrPng)).GeneratePdf();
         return Task.FromResult(Result<byte[]>.Success(pdf));
     }
 
@@ -63,7 +73,21 @@ public sealed class QuestPdfLotLabelRenderer : ILotLabelRenderer
         return Result<string>.Success(uri.ToString().TrimEnd('/'));
     }
 
-    private static void Compose(IDocumentContainer container, LotLabel label, byte[] qrPng)
+    internal static Result<string> FormatLandedAt(DateTimeOffset landedAtUtc, string? timeZoneId)
+    {
+        string id = string.IsNullOrWhiteSpace(timeZoneId) ? LotLabelOptions.DefaultTimeZoneId : timeZoneId.Trim();
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(id, out var timeZone) || timeZone is null)
+        {
+            return Result<string>.Failure(Error.Failure(
+                LotLabelErrorCodes.TimeZoneInvalid,
+                "LotLabel:TimeZone must be a valid IANA time zone identifier."));
+        }
+
+        var landedAt = TimeZoneInfo.ConvertTime(landedAtUtc, timeZone);
+        return Result<string>.Success(landedAt.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture));
+    }
+
+    private static void Compose(IDocumentContainer container, LotLabel label, string landedAt, byte[] qrPng)
     {
         container.Page(page =>
         {
@@ -83,7 +107,7 @@ public sealed class QuestPdfLotLabelRenderer : ILotLabelRenderer
                     column.Item().Text(label.SpeciesScientificName).Italic().FontSize(7.5f);
                     column.Item().Text($"Grade {label.Grade}");
                     column.Item().Text($"Weight {label.WeightKg.ToString("0.00", CultureInfo.InvariantCulture)} kg");
-                    column.Item().Text($"Landed {label.LandedAtUtc.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)}").FontSize(8);
+                    column.Item().Text($"Landed {landedAt}").FontSize(8);
                     column.Item().Text(label.VesselName).SemiBold().FontSize(8).BreakAnywhere();
                     column.Item().Text(label.VesselRegistrationNumber).FontSize(8).BreakAnywhere();
                 });

@@ -22,10 +22,12 @@ public sealed class QuestPdfLotLabelRendererTests
 
     private static readonly DateTimeOffset _landedAtUtc = new(2026, 1, 2, 3, 0, 0, TimeSpan.Zero);
 
+    private static readonly DateTimeOffset _rolloverInstantUtc = new(2026, 12, 23, 23, 0, 0, TimeSpan.Zero);
+
     [Fact]
     public async Task RenderAsync_WithValidHttpsBaseUrl_ReturnsSinglePagePdfOfLabelSize()
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"), new LotLabelOptions(null));
 
         var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
 
@@ -36,7 +38,7 @@ public sealed class QuestPdfLotLabelRendererTests
     [Fact]
     public async Task RenderAsync_WithTrailingSlashBaseUrl_ReturnsPdf()
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org/"));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org/"), new LotLabelOptions(null));
 
         var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
 
@@ -47,7 +49,7 @@ public sealed class QuestPdfLotLabelRendererTests
     [Fact]
     public async Task RenderAsync_WithHttpBaseUrlAndBasePath_ReturnsPdf()
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("http://localhost:5034/app"));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("http://localhost:5034/app"), new LotLabelOptions(null));
 
         var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
 
@@ -58,7 +60,7 @@ public sealed class QuestPdfLotLabelRendererTests
     [Fact]
     public async Task RenderAsync_WithLongestVesselNameAndRegistration_ReturnsSinglePagePdfOfLabelSize()
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"), new LotLabelOptions(null));
         var label = new LotLabel(
             _lotId,
             "COM",
@@ -82,7 +84,7 @@ public sealed class QuestPdfLotLabelRendererTests
     [InlineData("   ")]
     public async Task RenderAsync_WithMissingBaseUrl_ReturnsConfigurationFailure(string? baseAddress)
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions(baseAddress));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions(baseAddress), new LotLabelOptions(null));
 
         var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
 
@@ -99,7 +101,7 @@ public sealed class QuestPdfLotLabelRendererTests
     [InlineData("/qr")]
     public async Task RenderAsync_WithInvalidBaseUrl_ReturnsConfigurationFailure(string baseAddress)
     {
-        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions(baseAddress));
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions(baseAddress), new LotLabelOptions(null));
 
         var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
 
@@ -107,6 +109,72 @@ public sealed class QuestPdfLotLabelRendererTests
         result.Errors[0].Code.ShouldBe(LotLabelErrorCodes.BaseUrlInvalid);
         result.Errors[0].Type.ShouldBe(ErrorType.Failure);
         result.Errors[0].Message.ShouldContain("PublicWeb:BaseUrl");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void FormatLandedAt_WithMissingTimeZone_ReturnsJakartaTime(string? timeZoneId)
+    {
+        var result = QuestPdfLotLabelRenderer.FormatLandedAt(_rolloverInstantUtc, timeZoneId);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe("2026-12-24T06:00:00+07:00");
+    }
+
+    [Theory]
+    [InlineData("Asia/Jakarta", "2026-12-24T06:00:00+07:00")]
+    [InlineData("  Asia/Jakarta  ", "2026-12-24T06:00:00+07:00")]
+    [InlineData("Asia/Makassar", "2026-12-24T07:00:00+08:00")]
+    [InlineData("Asia/Jayapura", "2026-12-24T08:00:00+09:00")]
+    [InlineData("UTC", "2026-12-23T23:00:00+00:00")]
+    public void FormatLandedAt_WithTimeZone_ReturnsConvertedTimeWithOffset(string timeZoneId, string expected)
+    {
+        var result = QuestPdfLotLabelRenderer.FormatLandedAt(_rolloverInstantUtc, timeZoneId);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("Bogus/Zone")]
+    [InlineData("Mars/Olympus-Mons")]
+    public void FormatLandedAt_WithUnknownTimeZone_ReturnsConfigurationFailureWithoutLeakingValue(string timeZoneId)
+    {
+        var result = QuestPdfLotLabelRenderer.FormatLandedAt(_rolloverInstantUtc, timeZoneId);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Errors[0].Code.ShouldBe(LotLabelErrorCodes.TimeZoneInvalid);
+        result.Errors[0].Type.ShouldBe(ErrorType.Failure);
+        result.Errors[0].Message.ShouldContain("LotLabel:TimeZone");
+        result.Errors[0].Message.ShouldNotContain(timeZoneId);
+    }
+
+    [Fact]
+    public async Task RenderAsync_WithInvalidTimeZone_ReturnsConfigurationFailure()
+    {
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"), new LotLabelOptions("Bogus/Zone"));
+
+        var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Errors[0].Code.ShouldBe(LotLabelErrorCodes.TimeZoneInvalid);
+        result.Errors[0].Type.ShouldBe(ErrorType.Failure);
+        result.Errors[0].Message.ShouldNotContain("Bogus/Zone");
+    }
+
+    [Theory]
+    [InlineData("Asia/Makassar")]
+    [InlineData("Asia/Jayapura")]
+    public async Task RenderAsync_WithOtherIndonesianTimeZone_ReturnsSinglePagePdf(string timeZoneId)
+    {
+        var renderer = new QuestPdfLotLabelRenderer(new PublicWebOptions("https://example.org"), new LotLabelOptions(timeZoneId));
+
+        var result = await renderer.RenderAsync(CreateLabel("KM Sinar Bahari", "GT-571-001"), CancellationToken.None);
+
+        result.IsSuccess.ShouldBeTrue();
+        AssertSingleLabelPage(result.Value);
     }
 
     private static LotLabel CreateLabel(string vesselName, string vesselRegistrationNumber)

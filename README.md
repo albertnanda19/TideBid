@@ -221,6 +221,8 @@ Idempotency follows the same ledger as landing creation. Repeating a successful 
 
 The label endpoint returns a one-page 100 × 70 mm PDF showing a QR code, the lot id, species code and names, grade, weight, landing time, and vessel name and registration number. The QR code encodes `{PublicWeb:BaseUrl}/qr/{lotId}`. `PublicWeb:BaseUrl` must be an absolute `http` or `https` URL; under Aspire the AppHost supplies it to the API as `PublicWeb__BaseUrl` from the web project's `http` endpoint. If the value is missing or invalid, the label endpoint returns `500` with code `Lot.LabelBaseUrlInvalid` and never exposes the configured value.
 
+The landing time on the label is shown in the auction house time zone, together with that zone's UTC offset. Configure it with `LotLabel:TimeZone` (environment variable `LotLabel__TimeZone`): an IANA time zone identifier such as `Asia/Jakarta`, `Asia/Makassar`, or `Asia/Jayapura`. When the value is empty or unset, `Asia/Jakarta` is used. Conversion happens only while the label is rendered — the stored landing time, domain events, database values, and API responses remain in UTC — so a landing recorded at `2026-12-23T23:00:00Z` is printed as `2026-12-24T06:00:00+07:00` under the default. If the configured zone is unknown to the operating system, the label endpoint returns `500` with code `Lot.LabelTimeZoneInvalid` and never exposes the configured value.
+
 Two honest limitations: the public `/qr/{lotId}` page does not exist yet, so the QR code currently points to a future page (FR-15); and a lot cannot be corrected after creation — there is no lot update endpoint.
 
 ## How the auction works

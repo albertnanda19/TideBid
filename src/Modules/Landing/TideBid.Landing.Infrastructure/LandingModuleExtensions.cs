@@ -27,6 +27,7 @@ public static class LandingModuleExtensions
         });
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(PublicWebOptions.FromConfiguration(configuration));
+        services.AddSingleton(LotLabelOptions.FromConfiguration(configuration));
         services.AddSingleton<ILotLabelRenderer, QuestPdfLotLabelRenderer>();
         if (services.Any(descriptor => descriptor.ServiceType == typeof(IDocumentStore)))
         {

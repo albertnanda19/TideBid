@@ -23,10 +23,13 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
 
     private readonly string _publicWebBaseUrl;
 
-    public LandingTestApiFactory(string publicWebBaseUrl = "https://example.org")
+    private readonly string? _lotLabelTimeZone;
+
+    public LandingTestApiFactory(string publicWebBaseUrl = "https://example.org", string? lotLabelTimeZone = null)
     {
         ArgumentNullException.ThrowIfNull(publicWebBaseUrl);
         _publicWebBaseUrl = publicWebBaseUrl;
+        _lotLabelTimeZone = lotLabelTimeZone;
         LotRepository = new InMemoryLotRepository(LandingRepository);
     }
 
@@ -39,6 +42,10 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
         ArgumentNullException.ThrowIfNull(builder);
         base.ConfigureWebHost(builder);
         builder.UseSetting(PublicWebOptions.SectionName + ":BaseUrl", _publicWebBaseUrl);
+        if (_lotLabelTimeZone is not null)
+        {
+            builder.UseSetting(LotLabelOptions.SectionName + ":TimeZone", _lotLabelTimeZone);
+        }
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<ILandingRepository>();
