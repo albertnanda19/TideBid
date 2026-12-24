@@ -18,7 +18,7 @@ The hard part is concurrency: many buyers can take the same lot in the same mill
 
 ## Project status
 
-TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP skeleton of the API host. The business features — lot landing and grading, the auction clock itself, wallet and settlement, traceability pages, and the Blazor screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
+TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP host of the API. Vessel landing recording is implemented: `POST /api/v1/landings` (officer role, `Idempotency-Key` required), `GET /api/v1/landings/{landingId}` (officer or admin), and `PUT /api/v1/landings/{landingId}` (officer, `If-Match` required), with strong `ETag` versioning and RFC 9457 ProblemDetails errors carrying a stable `code`. The remaining business features — lot creation and grading, the auction clock itself, wallet and settlement, traceability pages, and the Blazor feature screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
 
 There are no benchmark results or screenshots yet, and none are claimed here.
 
@@ -65,6 +65,11 @@ Key architectural choices are recorded as Architecture Decision Records in [`doc
 - [0001 Modular monolith](docs/adr/0001-modular-monolith.md)
 - [0002 Orleans for the auction clock](docs/adr/0002-orleans-for-auction-clock.md)
 - [0003 Limited event sourcing](docs/adr/0003-limited-event-sourcing.md)
+- [0004 Wolverine and Marten transactional outbox](docs/adr/0004-wolverine-marten-transactional-outbox.md)
+- [0006 Orleans ADO.NET provider on PostgreSQL](docs/adr/0006-orleans-adonet-postgres-provider.md)
+- [0007 Idempotency-Key request ledger](docs/adr/0007-idempotency-key-request-ledger.md)
+- [0008 Event-sourced landing record](docs/adr/0008-event-sourced-landing-record.md)
+- [0009 Strong ETag and If-Match](docs/adr/0009-etag-if-match-optimistic-concurrency.md)
 
 ## Tech stack
 
