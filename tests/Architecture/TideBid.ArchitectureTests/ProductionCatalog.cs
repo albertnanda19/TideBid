@@ -4,7 +4,7 @@ namespace TideBid.ArchitectureTests;
 
 internal static class ProductionCatalog
 {
-    private static readonly string[] _modules = ["Landing", "Wallet", "Settlement", "Traceability"];
+    private static readonly string[] _modules = ["Landing", "Wallet", "Settlement", "Traceability", "Auction"];
 
     private static readonly string[] _layers = ["Domain", "Application", "Infrastructure", "Contracts"];
 
@@ -28,6 +28,7 @@ internal static class ProductionCatalog
         ["TideBid.Wallet.Infrastructure"] = "TideBid.Wallet.Infrastructure.WalletModuleExtensions",
         ["TideBid.Settlement.Infrastructure"] = "TideBid.Settlement.Infrastructure.SettlementModuleExtensions",
         ["TideBid.Traceability.Infrastructure"] = "TideBid.Traceability.Infrastructure.TraceabilityModuleExtensions",
+        ["TideBid.Auction.Infrastructure"] = "TideBid.Auction.Infrastructure.AuctionModuleExtensions",
     };
 
     private static readonly string[] _assembliesWithTypes =
@@ -41,6 +42,9 @@ internal static class ProductionCatalog
         "TideBid.Wallet.Infrastructure",
         "TideBid.Settlement.Infrastructure",
         "TideBid.Traceability.Infrastructure",
+        "TideBid.Auction.Domain",
+        "TideBid.Auction.Contracts",
+        "TideBid.Auction.Infrastructure",
     ];
 
     private static readonly string[] _allAssemblyNames = BuildAllAssemblyNames();

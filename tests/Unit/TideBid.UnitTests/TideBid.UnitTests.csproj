@@ -29,6 +29,8 @@
     <ProjectReference Include="..\..\..\src\Modules\Landing\TideBid.Landing.Infrastructure\TideBid.Landing.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Application\TideBid.Wallet.Application.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Application\TideBid.Settlement.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Domain\TideBid.Auction.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Contracts\TideBid.Auction.Contracts.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>

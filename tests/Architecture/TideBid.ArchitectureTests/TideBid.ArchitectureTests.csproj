@@ -34,6 +34,10 @@
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Application\TideBid.Traceability.Application.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Infrastructure\TideBid.Traceability.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Contracts\TideBid.Traceability.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Domain\TideBid.Auction.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Application\TideBid.Auction.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Infrastructure\TideBid.Auction.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Contracts\TideBid.Auction.Contracts.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 

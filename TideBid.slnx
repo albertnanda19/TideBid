@@ -12,6 +12,12 @@
     <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks.Contracts/TideBid.BuildingBlocks.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/TideBid.BuildingBlocks/TideBid.BuildingBlocks.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Auction/">
+    <Project Path="src/Modules/Auction/TideBid.Auction.Application/TideBid.Auction.Application.csproj" />
+    <Project Path="src/Modules/Auction/TideBid.Auction.Contracts/TideBid.Auction.Contracts.csproj" />
+    <Project Path="src/Modules/Auction/TideBid.Auction.Domain/TideBid.Auction.Domain.csproj" />
+    <Project Path="src/Modules/Auction/TideBid.Auction.Infrastructure/TideBid.Auction.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Landing/">
     <Project Path="src/Modules/Landing/TideBid.Landing.Application/TideBid.Landing.Application.csproj" />
     <Project Path="src/Modules/Landing/TideBid.Landing.Contracts/TideBid.Landing.Contracts.csproj" />

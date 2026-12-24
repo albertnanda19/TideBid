@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\..\src\Modules\Wallet\TideBid.Wallet.Domain\TideBid.Wallet.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Settlement\TideBid.Settlement.Domain\TideBid.Settlement.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Traceability\TideBid.Traceability.Domain\TideBid.Traceability.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Auction\TideBid.Auction.Domain\TideBid.Auction.Domain.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 
