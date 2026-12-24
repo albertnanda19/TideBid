@@ -21,8 +21,10 @@ public static class LandingModuleExtensions
             options.Events.AddEventType<LandingSealed>();
         });
         services.TryAddSingleton(TimeProvider.System);
-        services.AddScoped<ILandingRepository>(serviceProvider =>
-            new MartenLandingRepository(serviceProvider.GetRequiredService<IDocumentSession>()));
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(IDocumentSession)))
+        {
+            services.AddScoped<ILandingRepository, MartenLandingRepository>();
+        }
         services.AddLandingValidators();
 
         return services;
