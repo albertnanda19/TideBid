@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace TideBid.Api.Errors;
@@ -11,6 +12,7 @@ internal static class ApiProblemHandlingExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddProblemDetails();
         services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         return services;
     }
 
@@ -28,7 +30,8 @@ internal static class ApiProblemHandlingExtensions
 
             int statusCode = httpContext.Response.StatusCode;
             string detail = ProblemDetailsFactory.DetailForStatus(statusCode);
-            await TypedResults.Problem(ProblemDetailsFactory.Create(httpContext, statusCode, detail)).ExecuteAsync(httpContext).ConfigureAwait(false);
+            string code = ProblemDetailsFactory.CodeForStatus(statusCode);
+            await TypedResults.Problem(ProblemDetailsFactory.Create(httpContext, statusCode, detail, code)).ExecuteAsync(httpContext).ConfigureAwait(false);
         });
         return app;
     }

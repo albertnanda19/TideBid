@@ -72,9 +72,34 @@ internal static class ProblemDetailsFactory
         StatusCodes.Status403Forbidden => "Access is denied.",
         StatusCodes.Status404NotFound => "The requested resource was not found.",
         StatusCodes.Status405MethodNotAllowed => "The method is not allowed for this resource.",
+        StatusCodes.Status408RequestTimeout => "The request timed out.",
         StatusCodes.Status409Conflict => "The request conflicts with the current state.",
+        StatusCodes.Status413RequestEntityTooLarge => "The request body is too large.",
+        StatusCodes.Status415UnsupportedMediaType => "The request content type is not supported.",
+        StatusCodes.Status422UnprocessableEntity => "The request could not be processed.",
+        StatusCodes.Status428PreconditionRequired => "A precondition header is required.",
         StatusCodes.Status429TooManyRequests => "Too many requests.",
+        StatusCodes.Status431RequestHeaderFieldsTooLarge => "The request headers are too large.",
         _ => "An unexpected error occurred."
+    };
+
+    public static string CodeForStatus(int statusCode) => statusCode switch
+    {
+        StatusCodes.Status400BadRequest => "Request.BadRequest",
+        StatusCodes.Status401Unauthorized => "Request.Unauthenticated",
+        StatusCodes.Status403Forbidden => "Request.Forbidden",
+        StatusCodes.Status404NotFound => "Request.NotFound",
+        StatusCodes.Status405MethodNotAllowed => "Request.MethodNotAllowed",
+        StatusCodes.Status408RequestTimeout => "Request.Timeout",
+        StatusCodes.Status409Conflict => "Request.Conflict",
+        StatusCodes.Status413RequestEntityTooLarge => "Request.BodyTooLarge",
+        StatusCodes.Status415UnsupportedMediaType => "Request.UnsupportedMediaType",
+        StatusCodes.Status422UnprocessableEntity => "Request.UnprocessableEntity",
+        StatusCodes.Status428PreconditionRequired => "Request.PreconditionRequired",
+        StatusCodes.Status429TooManyRequests => "RateLimit.Exceeded",
+        StatusCodes.Status431RequestHeaderFieldsTooLarge => "Request.HeadersTooLarge",
+        >= 500 => UnhandledExceptionCode,
+        _ => "Request.UnexpectedStatus"
     };
 
     private static int StatusCodeFor(ErrorType errorType) => errorType switch
@@ -94,8 +119,14 @@ internal static class ProblemDetailsFactory
         StatusCodes.Status403Forbidden => "Forbidden",
         StatusCodes.Status404NotFound => "Not Found",
         StatusCodes.Status405MethodNotAllowed => "Method Not Allowed",
+        StatusCodes.Status408RequestTimeout => "Request Timeout",
         StatusCodes.Status409Conflict => "Conflict",
+        StatusCodes.Status413RequestEntityTooLarge => "Payload Too Large",
+        StatusCodes.Status415UnsupportedMediaType => "Unsupported Media Type",
+        StatusCodes.Status422UnprocessableEntity => "Unprocessable Entity",
+        StatusCodes.Status428PreconditionRequired => "Precondition Required",
         StatusCodes.Status429TooManyRequests => "Too Many Requests",
+        StatusCodes.Status431RequestHeaderFieldsTooLarge => "Request Header Fields Too Large",
         StatusCodes.Status500InternalServerError => "Internal Server Error",
         _ => "Unexpected Error"
     };

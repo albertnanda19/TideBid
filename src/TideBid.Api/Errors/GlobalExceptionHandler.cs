@@ -9,10 +9,23 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
     private static readonly Action<ILogger, string, Exception?> _logUnhandledException =
         LoggerMessage.Define<string>(LogLevel.Error, new EventId(1001, "UnhandledException"), "Unhandled exception while processing {RequestPath}");
 
+    private static readonly Action<ILogger, string, int, Exception?> _logBadHttpRequest =
+        LoggerMessage.Define<string, int>(LogLevel.Warning, new EventId(1002, "BadHttpRequest"), "Bad HTTP request while processing {RequestPath} with status {StatusCode}");
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
         ArgumentNullException.ThrowIfNull(exception);
+        if (exception is BadHttpRequestException badHttpRequest)
+        {
+            int statusCode = badHttpRequest.StatusCode is >= 400 and <= 499 ? badHttpRequest.StatusCode : StatusCodes.Status400BadRequest;
+            _logBadHttpRequest(logger, httpContext.Request.Path.ToString(), statusCode, null);
+            httpContext.Response.StatusCode = statusCode;
+            var problem = ProblemDetailsFactory.Create(httpContext, statusCode, ProblemDetailsFactory.DetailForStatus(statusCode), ProblemDetailsFactory.CodeForStatus(statusCode));
+            await TypedResults.Problem(problem).ExecuteAsync(httpContext).ConfigureAwait(false);
+            return true;
+        }
+
         _logUnhandledException(logger, httpContext.Request.Path.ToString(), exception);
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
         await TypedResults.Problem(ProblemDetailsFactory.CreateUnhandled(httpContext)).ExecuteAsync(httpContext).ConfigureAwait(false);
