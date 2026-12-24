@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 using TideBid.BuildingBlocks.Results;
@@ -90,7 +91,7 @@ public sealed class LandedAtTests
     [Theory]
     [InlineData("2026-01-02T03:00:00")]
     [InlineData("2026-01-02 03:00:00")]
-    [InlineData("2026-01-02")]
+    [InlineData("2026-01-02T03:00:00.123")]
     public void TryCreate_WithoutOffsetDesignator_ReturnsMissingOffsetError(string raw)
     {
         var result = LandedAt.TryCreate(raw, _now);
@@ -102,9 +103,16 @@ public sealed class LandedAtTests
 
     [Theory]
     [InlineData("not-a-time")]
+    [InlineData("bukan-tanggal")]
+    [InlineData("02-01-2026")]
+    [InlineData("01/02/2026")]
+    [InlineData("2026/01/02")]
+    [InlineData("2026-01-02")]
+    [InlineData("2026-13-40T00:00:00Z")]
     [InlineData("2026-13-02T03:00:00Z")]
     [InlineData("2026-01-02T99:00:00Z")]
     [InlineData("2026-01-02T03:00:00+99:00")]
+    [InlineData("2026-01-02T03:00:00+07:60")]
     public void TryCreate_WithUnparseableValue_ReturnsInvalidFormatError(string raw)
     {
         var result = LandedAt.TryCreate(raw, _now);
@@ -129,6 +137,78 @@ public sealed class LandedAtTests
         var result = LandedAt.TryCreate("  2026-01-02T03:00:00Z  ", _now);
 
         result.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void TryCreate_WithFractionalSeconds_SucceedsAndPreservesFraction()
+    {
+        var result = LandedAt.TryCreate("2026-01-02T03:00:00.123Z", _now);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Value.ShouldBe(new DateTimeOffset(2026, 1, 2, 3, 0, 0, TimeSpan.Zero).AddMilliseconds(123));
+    }
+
+    [Fact]
+    public void TryCreate_WithNegativeOffsetFraction_SucceedsInUtc()
+    {
+        var result = LandedAt.TryCreate("2026-01-02T00:29:00.5-03:30", _now);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Value.ShouldBe(new DateTimeOffset(2026, 1, 2, 3, 59, 0, TimeSpan.Zero).AddMilliseconds(500));
+    }
+
+    [Fact]
+    public void TryCreate_WithLowercaseSeparatorAndZulu_Succeeds()
+    {
+        var result = LandedAt.TryCreate("2026-01-02t03:00:00z", _now);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Value.ShouldBe(new DateTimeOffset(2026, 1, 2, 3, 0, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void TryCreate_WithHourOnlyOffset_SucceedsInUtc()
+    {
+        var result = LandedAt.TryCreate("2026-01-02T10:00:00+07", _now);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Value.ShouldBe(new DateTimeOffset(2026, 1, 2, 3, 0, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void TryCreate_WithTimeTwoDaysAhead_ReturnsInFutureError()
+    {
+        var timeProvider = new FakeTimeProvider(_now);
+
+        var result = LandedAt.TryCreate("2026-01-04T04:00:00Z", timeProvider.GetUtcNow());
+
+        result.IsFailure.ShouldBeTrue();
+        result.Errors[0].Code.ShouldBe(LandingErrorCodes.LandedAtInFuture);
+    }
+
+    [Theory]
+    [InlineData("id-ID")]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    public void TryCreate_UnderDifferentCultures_ClassifiesIdentically(string cultureName)
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+
+            LandedAt.TryCreate("02-01-2026", _now).Errors[0].Code.ShouldBe(LandingErrorCodes.LandedAtInvalidFormat);
+            LandedAt.TryCreate("2026-01-02", _now).Errors[0].Code.ShouldBe(LandingErrorCodes.LandedAtInvalidFormat);
+            LandedAt.TryCreate("2026-01-02T03:00:00", _now).Errors[0].Code.ShouldBe(LandingErrorCodes.LandedAtMissingOffset);
+            LandedAt.TryCreate("2026-01-02T03:00:00Z", _now).IsSuccess.ShouldBeTrue();
+            LandedAt.TryCreate("2026-01-02T10:00:00+07:00", _now).Value.Value.ShouldBe(new DateTimeOffset(2026, 1, 2, 3, 0, 0, TimeSpan.Zero));
+        } finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
     }
 
     [Fact]

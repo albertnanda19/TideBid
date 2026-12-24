@@ -5,6 +5,26 @@ namespace TideBid.Landing.Domain.Landings;
 
 public readonly record struct LandedAt
 {
+    private static readonly string[] _offsetFormats =
+    [
+        "yyyy-MM-ddTHH:mm:ssK",
+        "yyyy-MM-ddTHH:mm:ss.FFFFFFFK",
+        "yyyy-MM-ddTHH:mm:sszz",
+        "yyyy-MM-ddTHH:mm:ss.FFFFFFFzz",
+        "yyyy-MM-dd HH:mm:ssK",
+        "yyyy-MM-dd HH:mm:ss.FFFFFFFK",
+        "yyyy-MM-dd HH:mm:sszz",
+        "yyyy-MM-dd HH:mm:ss.FFFFFFFzz",
+    ];
+
+    private static readonly string[] _localFormats =
+    [
+        "yyyy-MM-ddTHH:mm:ss",
+        "yyyy-MM-ddTHH:mm:ss.FFFFFFF",
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd HH:mm:ss.FFFFFFF",
+    ];
+
     private LandedAt(DateTimeOffset value)
     {
         Value = value;
@@ -27,14 +47,15 @@ public readonly record struct LandedAt
             return Failure(LandingErrorCodes.LandedAtInvalidFormat);
         }
 
-        if (!HasOffsetDesignator(trimmed))
+        string normalized = NormalizeDesignatorCase(trimmed);
+        if (!HasOffsetDesignator(normalized))
         {
-            return DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
+            return DateTime.TryParseExact(normalized, _localFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var _)
                 ? Failure(LandingErrorCodes.LandedAtMissingOffset)
                 : Failure(LandingErrorCodes.LandedAtInvalidFormat);
         }
 
-        if (!DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+        if (!DateTimeOffset.TryParseExact(normalized, _offsetFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
         {
             return Failure(LandingErrorCodes.LandedAtInvalidFormat);
         }
@@ -60,6 +81,20 @@ public readonly record struct LandedAt
     }
 
     internal static LandedAt FromUtc(DateTimeOffset value) => new(value.ToUniversalTime());
+
+    private static string NormalizeDesignatorCase(string value)
+    {
+        char[] chars = value.ToCharArray();
+        for (int index = 0; index < chars.Length; index++)
+        {
+            if (chars[index] is 't' or 'z')
+            {
+                chars[index] = char.ToUpperInvariant(chars[index]);
+            }
+        }
+
+        return new string(chars);
+    }
 
     private static bool HasOffsetDesignator(string value)
     {
