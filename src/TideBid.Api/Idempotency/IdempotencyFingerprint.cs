@@ -5,7 +5,7 @@ namespace TideBid.Api.Idempotency;
 
 internal static class IdempotencyFingerprint
 {
-    private static readonly byte[] FieldSeparator = [0];
+    private static readonly byte[] _fieldSeparator = [0];
 
     public static string ComputeScopeKey(string subject, string method, string routePattern, string key)
     {
@@ -22,8 +22,7 @@ internal static class IdempotencyFingerprint
             AppendField(hash, routePattern);
             AppendField(hash, key);
             return Convert.ToHexString(hash.GetCurrentHash());
-        }
-        finally
+        } finally
         {
             hash.Dispose();
         }
@@ -43,11 +42,10 @@ internal static class IdempotencyFingerprint
             AppendField(hash, path);
             AppendField(hash, queryString);
             AppendField(hash, contentType);
-            hash.AppendData(FieldSeparator);
+            hash.AppendData(_fieldSeparator);
             hash.AppendData(body);
             return Convert.ToHexString(hash.GetCurrentHash());
-        }
-        finally
+        } finally
         {
             hash.Dispose();
         }
@@ -56,6 +54,6 @@ internal static class IdempotencyFingerprint
     private static void AppendField(IncrementalHash hash, string value)
     {
         hash.AppendData(Encoding.UTF8.GetBytes(value));
-        hash.AppendData(FieldSeparator);
+        hash.AppendData(_fieldSeparator);
     }
 }

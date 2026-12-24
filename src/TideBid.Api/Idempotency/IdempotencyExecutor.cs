@@ -3,8 +3,8 @@ using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Primitives;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using TideBid.Api.Errors;
 using TideBid.Api.Realtime;
@@ -26,19 +26,19 @@ internal sealed class IdempotencyExecutor(
 
     private readonly ILogger<IdempotencyExecutor> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    private static readonly Action<ILogger, string, Exception?> LogKeyReuseMismatch = LoggerMessage.Define<string>(LogLevel.Warning, new EventId(1, nameof(LogKeyReuseMismatch)), "Idempotency key reuse with a different request fingerprint. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logKeyReuseMismatch = LoggerMessage.Define<string>(LogLevel.Warning, new EventId(1, "LogKeyReuseMismatch"), "Idempotency key reuse with a different request fingerprint. ScopeKey {ScopeKey}");
 
-    private static readonly Action<ILogger, string, Exception?> LogRequestInProgress = LoggerMessage.Define<string>(LogLevel.Information, new EventId(2, nameof(LogRequestInProgress)), "Idempotent request still in progress. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logRequestInProgress = LoggerMessage.Define<string>(LogLevel.Information, new EventId(2, "LogRequestInProgress"), "Idempotent request still in progress. ScopeKey {ScopeKey}");
 
-    private static readonly Action<ILogger, string, Exception?> LogResponseReplayed = LoggerMessage.Define<string>(LogLevel.Information, new EventId(3, nameof(LogResponseReplayed)), "Replaying stored idempotent response. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logResponseReplayed = LoggerMessage.Define<string>(LogLevel.Information, new EventId(3, "LogResponseReplayed"), "Replaying stored idempotent response. ScopeKey {ScopeKey}");
 
-    private static readonly Action<ILogger, string, int, bool, Exception?> LogResponseNotStored = LoggerMessage.Define<string, int, bool>(LogLevel.Information, new EventId(4, nameof(LogResponseNotStored)), "Idempotent response not stored. ScopeKey {ScopeKey} StatusCode {StatusCode} Oversized {Oversized}");
+    private static readonly Action<ILogger, string, int, bool, Exception?> _logResponseNotStored = LoggerMessage.Define<string, int, bool>(LogLevel.Information, new EventId(4, "LogResponseNotStored"), "Idempotent response not stored. ScopeKey {ScopeKey} StatusCode {StatusCode} Oversized {Oversized}");
 
-    private static readonly Action<ILogger, string, Exception?> LogClaimLost = LoggerMessage.Define<string>(LogLevel.Warning, new EventId(5, nameof(LogClaimLost)), "Idempotent response was not stored because the claim is no longer owned. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logClaimLost = LoggerMessage.Define<string>(LogLevel.Warning, new EventId(5, "LogClaimLost"), "Idempotent response was not stored because the claim is no longer owned. ScopeKey {ScopeKey}");
 
-    private static readonly Action<ILogger, string, Exception?> LogCompleteFailed = LoggerMessage.Define<string>(LogLevel.Error, new EventId(6, nameof(LogCompleteFailed)), "Failed to store idempotent response. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logCompleteFailed = LoggerMessage.Define<string>(LogLevel.Error, new EventId(6, "LogCompleteFailed"), "Failed to store idempotent response. ScopeKey {ScopeKey}");
 
-    private static readonly Action<ILogger, string, Exception?> LogReleaseFailed = LoggerMessage.Define<string>(LogLevel.Error, new EventId(7, nameof(LogReleaseFailed)), "Failed to release idempotency claim. ScopeKey {ScopeKey}");
+    private static readonly Action<ILogger, string, Exception?> _logReleaseFailed = LoggerMessage.Define<string>(LogLevel.Error, new EventId(7, "LogReleaseFailed"), "Failed to release idempotency claim. ScopeKey {ScopeKey}");
 
     public async Task ExecuteAsync(HttpContext httpContext, Func<Task> next)
     {
@@ -96,16 +96,16 @@ internal sealed class IdempotencyExecutor(
         switch (outcome.Status)
         {
             case IdempotencyClaimStatus.Mismatch:
-                LogKeyReuseMismatch(_logger, scopeKey, null);
+                _logKeyReuseMismatch(_logger, scopeKey, null);
                 await WriteProblemAsync(httpContext, StatusCodes.Status422UnprocessableEntity, "The Idempotency-Key value was already used with a different request.", IdempotencyConstants.KeyReuseMismatchCode).ConfigureAwait(false);
                 return;
             case IdempotencyClaimStatus.InProgress:
-                LogRequestInProgress(_logger, scopeKey, null);
+                _logRequestInProgress(_logger, scopeKey, null);
                 httpContext.Response.Headers.RetryAfter = _options.InProgressRetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
                 await WriteProblemAsync(httpContext, StatusCodes.Status409Conflict, "A request with this Idempotency-Key is still in progress.", IdempotencyConstants.RequestInProgressCode).ConfigureAwait(false);
                 return;
             case IdempotencyClaimStatus.Completed:
-                LogResponseReplayed(_logger, scopeKey, null);
+                _logResponseReplayed(_logger, scopeKey, null);
                 await WriteStoredResponseAsync(httpContext, outcome.Record!).ConfigureAwait(false);
                 return;
             case IdempotencyClaimStatus.Claimed:
@@ -125,8 +125,7 @@ internal sealed class IdempotencyExecutor(
         try
         {
             await next().ConfigureAwait(false);
-        }
-        catch (Exception)
+        } catch (Exception)
         {
             httpContext.Response.Body = originalBody;
             await ReleaseBestEffortAsync(scopeKey, claimToken, cancellationToken).ConfigureAwait(false);
@@ -146,10 +145,9 @@ internal sealed class IdempotencyExecutor(
                 HeaderValue(httpContext.Response.Headers[HeaderNames.ETag]),
                 responseBody);
             await CompleteBestEffortAsync(scopeKey, claimToken, stored, cancellationToken).ConfigureAwait(false);
-        }
-        else
+        } else
         {
-            LogResponseNotStored(_logger, scopeKey, statusCode, oversized, null);
+            _logResponseNotStored(_logger, scopeKey, statusCode, oversized, null);
             await ReleaseBestEffortAsync(scopeKey, claimToken, cancellationToken).ConfigureAwait(false);
         }
 
@@ -165,12 +163,11 @@ internal sealed class IdempotencyExecutor(
             bool completed = await _store.TryCompleteAsync(scopeKey, claimToken, response, completedAt, completedAt + _options.Retention, cancellationToken).ConfigureAwait(false);
             if (!completed)
             {
-                LogClaimLost(_logger, scopeKey, null);
+                _logClaimLost(_logger, scopeKey, null);
             }
-        }
-        catch (Exception exception)
+        } catch (Exception exception)
         {
-            LogCompleteFailed(_logger, scopeKey, exception);
+            _logCompleteFailed(_logger, scopeKey, exception);
         }
     }
 
@@ -179,10 +176,9 @@ internal sealed class IdempotencyExecutor(
         try
         {
             await _store.TryReleaseAsync(scopeKey, claimToken, cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception exception)
+        } catch (Exception exception)
         {
-            LogReleaseFailed(_logger, scopeKey, exception);
+            _logReleaseFailed(_logger, scopeKey, exception);
         }
     }
 
