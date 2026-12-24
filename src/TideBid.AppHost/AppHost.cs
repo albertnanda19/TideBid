@@ -79,6 +79,8 @@ var web = builder.AddDotnetProject("web", "../TideBid.Web/TideBid.Web.csproj")
     .WaitFor(api)
     .WaitFor(keycloak);
 
+api.WithEnvironment("PublicWeb__BaseUrl", ReferenceExpression.Create($"{web.GetEndpoint("http")}"));
+
 var simulatorFleet = builder.AddDotnetProject("simulator-fleet", "../Simulators/TideBid.Simulator.Fleet/TideBid.Simulator.Fleet.csproj")
     .WithReference(api)
     .WithEnvironment("ConnectionStrings__keycloak", keycloakEndpoint)
