@@ -18,7 +18,7 @@ The hard part is concurrency: many buyers can take the same lot in the same mill
 
 ## Project status
 
-TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP host of the API. Vessel landing recording is implemented: `POST /api/v1/landings` (officer role, `Idempotency-Key` required), `GET /api/v1/landings/{landingId}` (officer or admin), and `PUT /api/v1/landings/{landingId}` (officer, `If-Match` required), with strong `ETag` versioning and RFC 9457 ProblemDetails errors carrying a stable `code`. The remaining business features — lot creation and grading, the auction clock itself, wallet and settlement, traceability pages, and the Blazor feature screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
+TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP host of the API. Vessel landing recording is implemented: `POST /api/v1/landings` (officer role, `Idempotency-Key` required), `GET /api/v1/landings/{landingId}` (officer or admin), and `PUT /api/v1/landings/{landingId}` (officer, `If-Match` required), with strong `ETag` versioning and RFC 9457 ProblemDetails errors carrying a stable `code`. Lot creation and grading is implemented: `POST /api/v1/landings/{landingId}/lots` (officer role, `Idempotency-Key` required), `GET /api/v1/lots/{lotId}` (officer or admin), and `GET /api/v1/lots/{lotId}/label` (officer or admin), with the same `ETag` versioning and ProblemDetails errors. The remaining business features — the auction clock itself, wallet and settlement, traceability pages, and the Blazor feature screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
 
 There are no benchmark results or screenshots yet, and none are claimed here.
 
@@ -70,6 +70,7 @@ Key architectural choices are recorded as Architecture Decision Records in [`doc
 - [0007 Idempotency-Key request ledger](docs/adr/0007-idempotency-key-request-ledger.md)
 - [0008 Event-sourced landing record](docs/adr/0008-event-sourced-landing-record.md)
 - [0009 Strong ETag and If-Match](docs/adr/0009-etag-if-match-optimistic-concurrency.md)
+- [0010 Atomic lot creation and landing seal](docs/adr/0010-atomic-lot-creation-and-landing-seal.md)
 
 ## Tech stack
 
@@ -171,6 +172,56 @@ env \
   "Parameters__keycloak-test-password=<value-from-your-secret-store>" \
   dotnet test tests/EndToEnd/TideBid.EndToEndTests/TideBid.EndToEndTests.csproj
 ```
+
+## Creating and grading a lot
+
+A sale lot is created from a recorded landing and graded in the same officer action: registration and grading are stored as two facts (`LotRegistered`, then `LotGraded`), so the lot stream version reported by the API is always `2`. The creator identity is taken from the authenticated subject claim, never from the request body.
+
+| Endpoint | Role | Required headers | Success |
+|---|---|---|---|
+| `POST /api/v1/landings/{landingId}/lots` | `officer` | `Authorization: Bearer <token>`, `Idempotency-Key: <key>`, `Content-Type: application/json` | `201 Created` with `Location: /api/v1/lots/{lotId}` and strong `ETag: "2"` |
+| `GET /api/v1/lots/{lotId}` | `officer` or `admin` | `Authorization: Bearer <token>` | `200 OK` with strong `ETag: "2"` |
+| `GET /api/v1/lots/{lotId}/label` | `officer` or `admin` | `Authorization: Bearer <token>` (no idempotency key) | `200 OK`, `application/pdf` download named `lot-{lotId}-label.pdf` |
+
+```bash
+curl -s -X POST "<api-base-url>/api/v1/landings/<landing-id>/lots" \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Idempotency-Key: <idempotency-key>" \
+  -H "Content-Type: application/json" \
+  -d '{"speciesCode":"SKJ","grade":"A","weightKg":25.5,"reservePricePerKg":15000}'
+```
+
+```json
+{
+  "lotId": "<lot-id>",
+  "landingId": "<landing-id>",
+  "speciesCode": "SKJ",
+  "speciesEnglishName": "Skipjack Tuna",
+  "speciesScientificName": "Katsuwonus pelamis",
+  "grade": "A",
+  "weightKg": 25.5,
+  "reservePricePerKgRupiah": 15000,
+  "version": 2,
+  "createdAtUtc": "2026-01-01T00:00:00+00:00"
+}
+```
+
+Note the field naming: the request carries `reservePricePerKg`, the response carries `reservePricePerKgRupiah`.
+
+Validation rules (all violations are collected and returned together as a `400` ProblemDetails response with stable `Lot.*` codes):
+
+- **Species** (`speciesCode`): required, and one of nine closed FAO codes — `SKJ` Skipjack Tuna, `YFT` Yellowfin Tuna, `BET` Bigeye Tuna, `KAW` Kawakawa, `LOT` Longtail Tuna, `FRI` Frigate Tuna, `COM` Narrow-Barred Spanish Mackerel, `RAG` Indian Mackerel, `RUS` Indian Scad (`Lot.SpeciesRequired`, `Lot.SpeciesUnsupported`). Input is trimmed and upper-cased.
+- **Grade** (`grade`): required, one of `A`, `B`, or `C` (`Lot.GradeRequired`, `Lot.GradeUnsupported`). Input is trimmed and upper-cased.
+- **Weight** (`weightKg`): greater than zero, at most 10000 kg, and at most two decimal places — values are never rounded (`Lot.WeightNotPositive`, `Lot.WeightTooLarge`, `Lot.WeightInvalidScale`).
+- **Reserve price** (`reservePricePerKg`): a whole-rupiah amount greater than zero and at most 10000000 rupiah per kilogram (`Lot.ReservePriceNotPositive`, `Lot.ReservePriceTooLarge`).
+
+The first lot created for a landing seals that landing atomically in the same commit as the lot itself: either both the seal and the lot are stored, or neither is. A sealed landing can no longer be corrected. Later lots for an already sealed landing are created normally without writing another seal event.
+
+Idempotency follows the same ledger as landing creation. Repeating a successful request with the same key and body replays the stored `201` response with `Idempotency-Replayed: true`. If creation fails with `409` (`Lot.VersionConflict`, for example when two officers create the first lot concurrently), that conflict is stored too: retrying with the same key and body replays the same `409`. To retry after a `409`, send the request again with a **new** `Idempotency-Key`.
+
+The label endpoint returns a one-page 100 × 70 mm PDF showing a QR code, the lot id, species code and names, grade, weight, landing time, and vessel name and registration number. The QR code encodes `{PublicWeb:BaseUrl}/qr/{lotId}`. `PublicWeb:BaseUrl` must be an absolute `http` or `https` URL; under Aspire the AppHost supplies it to the API as `PublicWeb__BaseUrl` from the web project's `http` endpoint. If the value is missing or invalid, the label endpoint returns `500` with code `Lot.LabelBaseUrlInvalid` and never exposes the configured value.
+
+Two honest limitations: the public `/qr/{lotId}` page does not exist yet, so the QR code currently points to a future page (FR-15); and a lot cannot be corrected after creation — there is no lot update endpoint.
 
 ## How the auction works
 
