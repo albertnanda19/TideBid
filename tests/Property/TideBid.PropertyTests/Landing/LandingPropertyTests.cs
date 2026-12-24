@@ -61,6 +61,31 @@ public sealed class LandingPropertyTests
             && (sealedDeclaration is null || landing.Declaration == sealedDeclaration.Value);
     }
 
+    [Property(MaxTest = 500)]
+    public bool NonIsoText_AnyString_ReturnsInvalidFormatOrRequired(string raw)
+    {
+        var result = LandedAt.TryCreate(raw, _now);
+        if (result.IsSuccess)
+        {
+            return false;
+        }
+
+        string code = result.Errors[0].Code;
+        if (code == LandingErrorCodes.LandedAtMissingOffset)
+        {
+            return false;
+        }
+
+        return string.IsNullOrWhiteSpace(raw)
+            ? code == LandingErrorCodes.LandedAtRequired
+            : code == LandingErrorCodes.LandedAtInvalidFormat || code == LandingErrorCodes.LandedAtRequired;
+    }
+
+    [Property(MaxTest = 500, Arbitrary = new Type[] { typeof(LandingDeclarationArbitrary) })]
+    public bool OffsetIsoText_InThePast_IsAccepted(DateTimeOffset value) =>
+        value.ToUniversalTime() > _now
+            || LandedAt.TryCreate(value.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFK", System.Globalization.CultureInfo.InvariantCulture), _now).IsSuccess;
+
     private static (LandingAggregate Landing, List<IDomainEvent> Events, LandingDeclaration? SealedDeclaration, long? SealedVersion) Fold(
         LandingDeclaration initial,
         LandingDeclaration[] declarations,
@@ -158,4 +183,13 @@ public static class LandingDeclarationArbitrary
     public static Arbitrary<LandingDeclaration> Declaration() => Arb.From(DeclarationGen);
 
     public static Arbitrary<int> Operation() => Arb.From(Gen.Choose(0, 2));
+
+    public static Arbitrary<DateTimeOffset> PastDateTimeOffset()
+    {
+        var gen =
+            from minutes in Gen.Choose(-3_000_000, -1500)
+            from offsetMinutes in Gen.Choose(-840, 840)
+            select new DateTimeOffset(_now.AddMinutes(minutes).DateTime, TimeSpan.FromMinutes(offsetMinutes));
+        return Arb.From(gen);
+    }
 }
