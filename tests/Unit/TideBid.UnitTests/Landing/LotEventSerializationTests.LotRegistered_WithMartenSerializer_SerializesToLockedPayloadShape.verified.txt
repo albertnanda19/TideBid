@@ -1,0 +1,1 @@
+﻿{"LotId":{"Value":"01890f3a-7c2d-7e1a-9b3c-1234567890ab"},"LandingId":{"Value":"01890f3a-7c2d-7e1a-9b3c-1234567890ac"},"SpeciesCode":"SKJ","WeightKg":12.50,"ReservePricePerKgRupiah":30000,"CreatedAtUtc":"2026-01-02T04:00:00+00:00","CreatedBy":"officer-1"}

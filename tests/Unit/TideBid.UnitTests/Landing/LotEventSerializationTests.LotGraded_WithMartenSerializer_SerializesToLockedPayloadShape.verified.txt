@@ -1,0 +1,1 @@
+﻿{"LotId":{"Value":"01890f3a-7c2d-7e1a-9b3c-1234567890ab"},"Grade":"A","GradedAtUtc":"2026-01-02T04:05:00+00:00","GradedBy":"officer-1"}

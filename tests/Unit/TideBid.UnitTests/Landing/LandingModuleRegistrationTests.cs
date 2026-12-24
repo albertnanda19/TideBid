@@ -5,8 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using Shouldly;
 using TideBid.Landing.Application.CorrectLanding;
+using TideBid.Landing.Application.CreateLot;
 using TideBid.Landing.Application.RecordLanding;
 using TideBid.Landing.Contracts.Landings;
+using TideBid.Landing.Contracts.Lots;
 using TideBid.Landing.Infrastructure;
 
 namespace TideBid.UnitTests.Landing;
@@ -27,6 +29,7 @@ public sealed class LandingModuleRegistrationTests
         provider.GetService<TimeProvider>().ShouldBeSameAs(TimeProvider.System);
         provider.GetService<IValidator<RecordLandingCommand>>().ShouldBeOfType<RecordLandingValidator>();
         provider.GetService<IValidator<CorrectLandingCommand>>().ShouldBeOfType<CorrectLandingValidator>();
+        provider.GetService<IValidator<CreateLotCommand>>().ShouldBeOfType<CreateLotValidator>();
     }
 
     [Fact]
