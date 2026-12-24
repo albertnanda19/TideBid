@@ -185,8 +185,7 @@ public sealed class IdempotencyPipelineTests
             host.State.ExecutionCount.ShouldBe(1);
             responses.All(response => response.StatusCode is HttpStatusCode.Created or HttpStatusCode.Conflict).ShouldBeTrue();
             responses.Count(response => response.StatusCode == HttpStatusCode.Created).ShouldBeGreaterThanOrEqualTo(1);
-        }
-        finally
+        } finally
         {
             foreach (var response in responses)
             {

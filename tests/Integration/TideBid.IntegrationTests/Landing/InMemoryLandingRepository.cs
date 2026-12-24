@@ -8,9 +8,9 @@ namespace TideBid.IntegrationTests.Landing;
 
 internal sealed class InMemoryLandingRepository : ILandingRepository
 {
-    private static readonly DateTimeOffset LandedAtUtc = new(2026, 1, 2, 3, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset _landedAtUtc = new(2026, 1, 2, 3, 0, 0, TimeSpan.Zero);
 
-    private static readonly DateTimeOffset RecordedAtUtc = new(2026, 1, 2, 4, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset _recordedAtUtc = new(2026, 1, 2, 4, 0, 0, TimeSpan.Zero);
 
     private readonly object _gate = new();
 
@@ -32,8 +32,8 @@ internal sealed class InMemoryLandingRepository : ILandingRepository
         var id = LandingId.FromGuid(Guid.Parse("01890f3a-7c2d-7e1a-9b3c-1234567890ab"));
         var events = new List<IDomainEvent>
         {
-            new LandingRecorded(id, "KM Sinar", "REG-001", "Budi", "571", LandedAtUtc, RecordedAtUtc, "officer-seed"),
-            new LandingSealed(id, RecordedAtUtc, "officer-seed")
+            new LandingRecorded(id, "KM Sinar", "REG-001", "Budi", "571", _landedAtUtc, _recordedAtUtc, "officer-seed"),
+            new LandingSealed(id, _recordedAtUtc, "officer-seed")
         };
         lock (_gate)
         {

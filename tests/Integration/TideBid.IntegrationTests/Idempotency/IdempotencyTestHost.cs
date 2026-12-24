@@ -17,7 +17,7 @@ namespace TideBid.IntegrationTests.Idempotency;
 [SuppressMessage("Usage", "CA2213:Disposables should be disposed", Justification = "WebApplication exposes only DisposeAsync, which Dispose calls.")]
 internal sealed class IdempotencyTestHost : IDisposable
 {
-    private static readonly DateTimeOffset InitialNow = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset _initialNow = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private readonly WebApplication _app;
 
@@ -27,7 +27,7 @@ internal sealed class IdempotencyTestHost : IDisposable
     {
         Store = new InMemoryIdempotencyStore();
         State = new IdempotencyTestEndpointState();
-        TimeProvider = new MutableTimeProvider(InitialNow);
+        TimeProvider = new MutableTimeProvider(_initialNow);
         LogProvider = new CapturingLogProvider();
 
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Development });
@@ -100,8 +100,7 @@ internal sealed class IdempotencyTestHost : IDisposable
         try
         {
             Task.Run(() => _app.DisposeAsync().AsTask()).GetAwaiter().GetResult();
-        }
-        catch (Exception) when (!_started)
+        } catch (Exception) when (!_started)
         {
         }
     }

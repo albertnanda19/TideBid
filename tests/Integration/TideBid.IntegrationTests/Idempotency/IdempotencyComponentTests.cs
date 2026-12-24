@@ -11,7 +11,7 @@ namespace TideBid.IntegrationTests.Idempotency;
 [Trait("Requirement", "NFR-06")]
 public sealed class IdempotencyComponentTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
     public void ComputeRequestFingerprint_SameInputs_ReturnsSameFingerprint()
@@ -80,10 +80,10 @@ public sealed class IdempotencyComponentTests
     {
         var store = new InMemoryIdempotencyStore();
         var token = Guid.NewGuid();
-        var first = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var first = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
-        var second = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        var mismatched = await store.TryClaimAsync(Claim("scope-1", "fingerprint-b", Guid.NewGuid(), Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var second = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var mismatched = await store.TryClaimAsync(Claim("scope-1", "fingerprint-b", Guid.NewGuid(), _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         first.Status.ShouldBe(IdempotencyClaimStatus.Claimed);
         second.Status.ShouldBe(IdempotencyClaimStatus.InProgress);
@@ -96,11 +96,11 @@ public sealed class IdempotencyComponentTests
         var store = new InMemoryIdempotencyStore();
         var token = Guid.NewGuid();
         var response = new StoredIdempotencyResponse(StatusCodes.Status201Created, "application/json", "/test/items/item-1", "\"item-1\"", Encoding.UTF8.GetBytes("{}"));
-        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
-        bool wrongToken = await store.TryCompleteAsync("scope-1", Guid.NewGuid(), response, Now, Now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
-        bool rightToken = await store.TryCompleteAsync("scope-1", token, response, Now, Now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
-        var claim = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        bool wrongToken = await store.TryCompleteAsync("scope-1", Guid.NewGuid(), response, _now, _now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        bool rightToken = await store.TryCompleteAsync("scope-1", token, response, _now, _now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var claim = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         wrongToken.ShouldBeFalse();
         rightToken.ShouldBeTrue();
@@ -114,12 +114,12 @@ public sealed class IdempotencyComponentTests
         var store = new InMemoryIdempotencyStore();
         var token = Guid.NewGuid();
         var response = new StoredIdempotencyResponse(StatusCodes.Status200OK, "application/json", null, null, Encoding.UTF8.GetBytes("{}"));
-        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         bool released = await store.TryReleaseAsync("scope-1", token, TestContext.Current.CancellationToken).ConfigureAwait(true);
         var secondToken = Guid.NewGuid();
-        var secondClaim = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", secondToken, Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        await store.TryCompleteAsync("scope-1", secondToken, response, Now, Now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var secondClaim = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", secondToken, _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await store.TryCompleteAsync("scope-1", secondToken, response, _now, _now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
         bool releasedCompleted = await store.TryReleaseAsync("scope-1", secondToken, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         released.ShouldBeTrue();
@@ -131,10 +131,10 @@ public sealed class IdempotencyComponentTests
     public async Task TryClaim_AfterLeaseExpiry_TakesOverStaleClaim()
     {
         var store = new InMemoryIdempotencyStore();
-        var claim = Claim("scope-1", "fingerprint-a", Guid.NewGuid(), Now);
-        await store.TryClaimAsync(claim, Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var claim = Claim("scope-1", "fingerprint-a", Guid.NewGuid(), _now);
+        await store.TryClaimAsync(claim, _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
 
-        var takeover = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), Now.AddMinutes(3)), Now.AddMinutes(3), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var takeover = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), _now.AddMinutes(3)), _now.AddMinutes(3), TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         takeover.Status.ShouldBe(IdempotencyClaimStatus.Claimed);
     }
@@ -145,10 +145,10 @@ public sealed class IdempotencyComponentTests
         var store = new InMemoryIdempotencyStore();
         var token = Guid.NewGuid();
         var response = new StoredIdempotencyResponse(StatusCodes.Status200OK, "application/json", null, null, Encoding.UTF8.GetBytes("{}"));
-        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, Now), Now, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        await store.TryCompleteAsync("scope-1", token, response, Now, Now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", token, _now), _now, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await store.TryCompleteAsync("scope-1", token, response, _now, _now.AddHours(24), TestContext.Current.CancellationToken).ConfigureAwait(true);
 
-        var afterExpiry = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), Now.AddHours(25)), Now.AddHours(25), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var afterExpiry = await store.TryClaimAsync(Claim("scope-1", "fingerprint-a", Guid.NewGuid(), _now.AddHours(25)), _now.AddHours(25), TestContext.Current.CancellationToken).ConfigureAwait(true);
 
         afterExpiry.Status.ShouldBe(IdempotencyClaimStatus.Claimed);
     }
