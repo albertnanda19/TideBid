@@ -51,7 +51,8 @@ internal sealed class KestrelLandingTestHost : IDisposable
             [KeycloakOptions.SectionName + ":" + nameof(KeycloakOptions.Authority)] = "https://keycloak.test/realms/tidebid",
             [KeycloakOptions.SectionName + ":" + nameof(KeycloakOptions.RequireHttpsMetadata)] = "false",
             [KeycloakOptions.SectionName + ":" + nameof(KeycloakOptions.Audience)] = KeycloakOptions.DefaultAudience,
-            [InfrastructureOptions.SectionName + ":" + nameof(InfrastructureOptions.Enabled)] = "false"
+            [InfrastructureOptions.SectionName + ":" + nameof(InfrastructureOptions.Enabled)] = "false",
+            [PublicWebOptions.SectionName + ":BaseUrl"] = "https://example.org"
         });
         builder.ConfigureApiRequestLimits();
         builder.Services.AddApiJsonOptions();

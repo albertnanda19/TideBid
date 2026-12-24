@@ -8,6 +8,7 @@ using TideBid.IntegrationTests.Api;
 using TideBid.IntegrationTests.Idempotency;
 using TideBid.Landing.Application.Landings;
 using TideBid.Landing.Application.Lots;
+using TideBid.Landing.Infrastructure;
 using Wolverine;
 
 namespace TideBid.IntegrationTests.Landing;
@@ -20,8 +21,12 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
 
     public InMemoryLotRepository LotRepository { get; }
 
-    public LandingTestApiFactory()
+    private readonly string _publicWebBaseUrl;
+
+    public LandingTestApiFactory(string publicWebBaseUrl = "https://example.org")
     {
+        ArgumentNullException.ThrowIfNull(publicWebBaseUrl);
+        _publicWebBaseUrl = publicWebBaseUrl;
         LotRepository = new InMemoryLotRepository(LandingRepository);
     }
 
@@ -33,6 +38,7 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
     {
         ArgumentNullException.ThrowIfNull(builder);
         base.ConfigureWebHost(builder);
+        builder.UseSetting(PublicWebOptions.SectionName + ":BaseUrl", _publicWebBaseUrl);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<ILandingRepository>();

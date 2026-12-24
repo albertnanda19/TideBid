@@ -50,6 +50,18 @@ internal static class LotEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization(ApiRoles.OfficerOrAdmin);
+        group.MapGet("/lots/{lotId}/label", GetLotLabelAsync)
+            .WithName("GetLotLabel")
+            .WithSummary("Downloads the PDF label for a fish lot.")
+            .WithDescription("Returns the printable PDF label for the lot with the given id as an application/pdf file download. Requires the officer or admin role. No idempotency key is required.")
+            .Produces<byte[]>(StatusCodes.Status200OK, "application/pdf")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .RequireAuthorization(ApiRoles.OfficerOrAdmin);
         return group;
     }
 
@@ -99,6 +111,20 @@ internal static class LotEndpoints
             httpContext.Response.Headers.ETag = LandingETag.Format(lot.Version);
             return TypedResults.Ok(LotRepresentation.FromLot(lot));
         });
+    }
+
+    private static async Task<IResult> GetLotLabelAsync(string lotId, HttpContext httpContext, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lotId);
+        ArgumentNullException.ThrowIfNull(httpContext);
+        ArgumentNullException.ThrowIfNull(bus);
+        if (!Guid.TryParse(lotId, out var id))
+        {
+            return Problem(httpContext, StatusCodes.Status400BadRequest, "Lot id must be a valid Guid.", IdInvalidCode);
+        }
+
+        var result = await bus.InvokeAsync<Result<LotLabelResponse>>(new GetLotLabelQuery(id), cancellationToken).ConfigureAwait(false);
+        return result.ToProblemResult(httpContext, label => TypedResults.File(label.Content, label.ContentType, label.FileName));
     }
 
     private static ProblemHttpResult Problem(HttpContext httpContext, int statusCode, string detail, string code) =>

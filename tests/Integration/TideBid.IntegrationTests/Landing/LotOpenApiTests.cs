@@ -23,6 +23,7 @@ public sealed class LotOpenApiTests
         var paths = root.GetProperty("paths");
         var post = paths.GetProperty("/api/v1/landings/{landingId}/lots").GetProperty("post");
         var get = paths.GetProperty("/api/v1/lots/{lotId}").GetProperty("get");
+        var label = paths.GetProperty("/api/v1/lots/{lotId}/label").GetProperty("get");
 
         post.GetProperty("summary").GetString().ShouldNotBeNullOrWhiteSpace();
         string description = post.GetProperty("description").GetString()!;
@@ -41,6 +42,17 @@ public sealed class LotOpenApiTests
         get.GetProperty("summary").GetString().ShouldNotBeNullOrWhiteSpace();
         get.GetProperty("responses").TryGetProperty("200", out _).ShouldBeTrue();
         get.GetProperty("responses").TryGetProperty("404", out _).ShouldBeTrue();
+        label.GetProperty("summary").GetString().ShouldNotBeNullOrWhiteSpace();
+        var labelResponses = label.GetProperty("responses");
+        labelResponses.TryGetProperty("200", out var labelSuccess).ShouldBeTrue();
+        string successContentType = labelSuccess.GetProperty("content").EnumerateObject().Select(property => property.Name).Single();
+        successContentType.ShouldBe("application/pdf");
+        labelResponses.TryGetProperty("400", out _).ShouldBeTrue();
+        labelResponses.TryGetProperty("401", out _).ShouldBeTrue();
+        labelResponses.TryGetProperty("403", out _).ShouldBeTrue();
+        labelResponses.TryGetProperty("404", out _).ShouldBeTrue();
+        labelResponses.TryGetProperty("429", out _).ShouldBeTrue();
+        labelResponses.TryGetProperty("500", out _).ShouldBeTrue();
     }
 
     private static void AssertRequiredHeaderParameter(JsonElement operation, string name)

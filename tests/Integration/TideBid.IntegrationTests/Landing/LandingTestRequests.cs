@@ -106,6 +106,13 @@ internal static class LandingTestRequests
         return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
 
+    public static async Task<HttpResponseMessage> SendGetLotLabelAsync(HttpClient client, string lotId, string? auth)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/lots/{lotId}/label");
+        AddAuthHeader(request, auth);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
     public static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
     {
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
