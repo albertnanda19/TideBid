@@ -10,6 +10,7 @@ using Shouldly;
 using TideBid.BuildingBlocks.Domain;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Application.SealLanding;
 using TideBid.Landing.Contracts.Landings;
 using TideBid.Landing.Domain.Landings;
 using TideBid.Landing.Infrastructure;
@@ -75,6 +76,52 @@ public sealed class LandingWolverineDiscoveryTests
 
             missing.IsFailure.ShouldBeTrue();
             missing.Errors[0].Code.ShouldBe(LandingErrorCodes.NotFound);
+        } finally
+        {
+            await host.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task InvokeAsync_WithProductionLandingRegistration_FormsHandlersWithoutServiceLocation()
+    {
+        using var host = Host.CreateDefaultBuilder()
+            .UseEnvironment("Development")
+            .ConfigureServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(new FakeTimeProvider(_now));
+                services.AddSingleton<IDocumentSession>(Substitute.For<IDocumentSession>());
+                services.AddLandingModule(new StubConfig());
+            })
+            .UseWolverine(options =>
+            {
+            })
+            .Build();
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            using var scope = host.Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<ILandingRepository>().ShouldBeOfType<MartenLandingRepository>();
+
+            var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
+            var record = await bus.InvokeAsync<Result<LandingResponse>>(
+                new RecordLandingCommand(null, null, null, null, null, null), TestContext.Current.CancellationToken);
+            record.IsFailure.ShouldBeTrue();
+
+            var correct = await bus.InvokeAsync<Result<LandingResponse>>(
+                new CorrectLandingCommand(Guid.Empty, null, null, null, null, null, null, 0), TestContext.Current.CancellationToken);
+            correct.IsFailure.ShouldBeTrue();
+
+            var get = await bus.InvokeAsync<Result<LandingResponse>>(
+                new GetLandingQuery(Guid.Empty), TestContext.Current.CancellationToken);
+            get.IsFailure.ShouldBeTrue();
+            get.Errors[0].Code.ShouldBe(LandingErrorCodes.IdRequired);
+
+            var seal = await bus.InvokeAsync<Result<LandingResponse>>(
+                new SealLandingCommand(LandingId.FromGuid(Guid.Empty), "officer-1"), TestContext.Current.CancellationToken);
+            seal.IsFailure.ShouldBeTrue();
+            seal.Errors[0].Code.ShouldBe(LandingErrorCodes.IdRequired);
         } finally
         {
             await host.StopAsync(TestContext.Current.CancellationToken);
