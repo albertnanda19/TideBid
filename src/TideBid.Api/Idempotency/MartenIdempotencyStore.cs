@@ -1,13 +1,19 @@
+using JasperFx;
 using Marten;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace TideBid.Api.Idempotency;
 
-internal sealed class MartenIdempotencyStore(IDocumentStore store) : IIdempotencyStore
+internal sealed class MartenIdempotencyStore(IDocumentStore store, ILogger<MartenIdempotencyStore> logger) : IIdempotencyStore
 {
     private const int MaxClaimAttempts = 3;
 
+    private static readonly Action<ILogger, string, Exception?> _logClaimCollision = LoggerMessage.Define<string>(LogLevel.Debug, new EventId(1, nameof(_logClaimCollision)), "Idempotency claim collision will be retried. ScopeKey {ScopeKey}");
+
     private readonly IDocumentStore _store = store ?? throw new ArgumentNullException(nameof(store));
+
+    private readonly ILogger<MartenIdempotencyStore> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     public async Task<IdempotencyClaimResult> TryClaimAsync(IdempotencyRecord claim, DateTimeOffset nowUtc, CancellationToken cancellationToken)
     {
@@ -37,13 +43,14 @@ internal sealed class MartenIdempotencyStore(IDocumentStore store) : IIdempotenc
                     default:
                         throw new InvalidOperationException("Unknown idempotency claim decision.");
                 }
-            }
-            catch (Exception exception) when (IsUniqueViolation(exception))
+            } catch (Exception exception) when (IsClaimCollision(exception))
             {
                 if (attempt == MaxClaimAttempts - 1)
                 {
                     throw;
                 }
+
+                _logClaimCollision(_logger, claim.Id, null);
             }
         }
 
@@ -93,10 +100,16 @@ internal sealed class MartenIdempotencyStore(IDocumentStore store) : IIdempotenc
         return true;
     }
 
-    private static bool IsUniqueViolation(Exception exception)
+    internal static bool IsClaimCollision(Exception exception)
     {
+        ArgumentNullException.ThrowIfNull(exception);
         for (var current = exception; current is not null; current = current.InnerException)
         {
+            if (current is DocumentAlreadyExistsException)
+            {
+                return true;
+            }
+
             if (current is PostgresException postgresException
                 && string.Equals(postgresException.SqlState, PostgresErrorCodes.UniqueViolation, StringComparison.Ordinal))
             {
