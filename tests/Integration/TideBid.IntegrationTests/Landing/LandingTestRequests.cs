@@ -66,6 +66,46 @@ internal static class LandingTestRequests
         return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
 
+    public static string LotBodyJson(
+        string? speciesCode = "SKJ",
+        string? grade = "A",
+        decimal weightKg = 25.5m,
+        long reservePricePerKg = 15000)
+    {
+        return JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["speciesCode"] = speciesCode,
+            ["grade"] = grade,
+            ["weightKg"] = weightKg,
+            ["reservePricePerKg"] = reservePricePerKg,
+            ["createdBy"] = "attacker",
+            ["lotId"] = "00000000-0000-0000-0000-000000000000",
+            ["version"] = 99
+        });
+    }
+
+    public static async Task<HttpResponseMessage> SendPostLotAsync(HttpClient client, string landingId, string bodyJson, string? auth, string? idempotencyKey = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/landings/{landingId}/lots")
+        {
+            Content = new StringContent(bodyJson, Encoding.UTF8, "application/json")
+        };
+        AddAuthHeader(request, auth);
+        if (idempotencyKey is not null)
+        {
+            request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
+        }
+
+        return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
+    public static async Task<HttpResponseMessage> SendGetLotAsync(HttpClient client, string lotId, string? auth)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/lots/{lotId}");
+        AddAuthHeader(request, auth);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
     public static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
     {
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);

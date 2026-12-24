@@ -19,6 +19,7 @@ using TideBid.Api.Security;
 using TideBid.Api.Versioning;
 using TideBid.IntegrationTests.Idempotency;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Application.Lots;
 using TideBid.Landing.Infrastructure;
 using TideBid.Settlement.Infrastructure;
 using TideBid.Traceability.Infrastructure;
@@ -38,6 +39,7 @@ internal sealed class KestrelLandingTestHost : IDisposable
     {
         environment ??= Environments.Development;
         LandingRepository = new InMemoryLandingRepository();
+        LotRepository = new InMemoryLotRepository(LandingRepository);
         IdempotencyStore = new InMemoryIdempotencyStore();
         TimeProvider = new MutableTimeProvider(LandingTestApiFactory.InitialNow);
 
@@ -67,6 +69,8 @@ internal sealed class KestrelLandingTestHost : IDisposable
         builder.Services.AddTraceabilityModule(builder.Configuration);
         builder.Services.RemoveAll<ILandingRepository>();
         builder.Services.AddSingleton<ILandingRepository>(LandingRepository);
+        builder.Services.RemoveAll<ILotRepository>();
+        builder.Services.AddSingleton<ILotRepository>(LotRepository);
         builder.Services.RemoveAll<IIdempotencyStore>();
         builder.Services.AddSingleton<IIdempotencyStore>(IdempotencyStore);
         builder.Services.RemoveAll<TimeProvider>();
@@ -92,11 +96,14 @@ internal sealed class KestrelLandingTestHost : IDisposable
         var version1 = _app.NewVersionedApi().MapGroup("/api/v{version:apiVersion}").HasApiVersion(1.0);
         version1.MapSystemProbe();
         version1.MapLandings();
+        version1.MapLots();
         _app.MapVersionedDocumentation();
         _app.MapAuctionHub();
     }
 
     public InMemoryLandingRepository LandingRepository { get; }
+
+    public InMemoryLotRepository LotRepository { get; }
 
     public InMemoryIdempotencyStore IdempotencyStore { get; }
 

@@ -7,6 +7,7 @@ using TideBid.Api.Idempotency;
 using TideBid.IntegrationTests.Api;
 using TideBid.IntegrationTests.Idempotency;
 using TideBid.Landing.Application.Landings;
+using TideBid.Landing.Application.Lots;
 using Wolverine;
 
 namespace TideBid.IntegrationTests.Landing;
@@ -16,6 +17,13 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
     public static readonly DateTimeOffset InitialNow = new(2026, 1, 2, 4, 0, 0, TimeSpan.Zero);
 
     public InMemoryLandingRepository LandingRepository { get; } = new();
+
+    public InMemoryLotRepository LotRepository { get; }
+
+    public LandingTestApiFactory()
+    {
+        LotRepository = new InMemoryLotRepository(LandingRepository);
+    }
 
     public InMemoryIdempotencyStore IdempotencyStore { get; } = new();
 
@@ -29,6 +37,8 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
         {
             services.RemoveAll<ILandingRepository>();
             services.AddSingleton<ILandingRepository>(LandingRepository);
+            services.RemoveAll<ILotRepository>();
+            services.AddSingleton<ILotRepository>(LotRepository);
             services.RemoveAll<IIdempotencyStore>();
             services.AddSingleton<IIdempotencyStore>(IdempotencyStore);
             services.RemoveAll<TimeProvider>();
