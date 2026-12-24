@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TideBid.UnitTests" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="Marten" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />

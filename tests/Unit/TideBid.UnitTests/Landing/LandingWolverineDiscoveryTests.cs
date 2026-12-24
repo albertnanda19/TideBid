@@ -45,7 +45,7 @@ public sealed class LandingWolverineDiscoveryTests
             .ConfigureServices(services =>
             {
                 services.AddSingleton<TimeProvider>(new FakeTimeProvider(_now));
-                services.AddScoped<IDocumentSession>(_ => Substitute.For<IDocumentSession>());
+                services.AddScoped<IDocumentStore>(_ => Substitute.For<IDocumentStore>());
                 services.AddLandingModule(new StubConfig());
                 services.AddSingleton(repository);
             })
@@ -90,7 +90,7 @@ public sealed class LandingWolverineDiscoveryTests
             .ConfigureServices(services =>
             {
                 services.AddSingleton<TimeProvider>(new FakeTimeProvider(_now));
-                services.AddSingleton<IDocumentSession>(Substitute.For<IDocumentSession>());
+                services.AddSingleton<IDocumentStore>(Substitute.For<IDocumentStore>());
                 services.AddLandingModule(new StubConfig());
             })
             .UseWolverine(options =>

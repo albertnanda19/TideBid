@@ -1,5 +1,7 @@
 using JasperFx;
+using JasperFx.Events;
 using Marten;
+using Npgsql;
 using TideBid.BuildingBlocks.Domain;
 using TideBid.BuildingBlocks.Results;
 using TideBid.Landing.Application.Landings;
@@ -10,17 +12,20 @@ namespace TideBid.Landing.Infrastructure;
 
 public sealed class MartenLandingRepository : ILandingRepository
 {
-    private readonly IDocumentSession _session;
+    private const string UniqueViolationSqlState = "23505";
 
-    public MartenLandingRepository(IDocumentSession session)
+    private readonly IDocumentStore _store;
+
+    public MartenLandingRepository(IDocumentStore store)
     {
-        ArgumentNullException.ThrowIfNull(session);
-        _session = session;
+        ArgumentNullException.ThrowIfNull(store);
+        _store = store;
     }
 
     public async Task<LandingAggregate?> LoadAsync(LandingId id, CancellationToken cancellationToken = default)
     {
-        var stream = await _session.Events
+        using var session = _store.LightweightSession();
+        var stream = await session.Events
             .FetchStreamAsync(id.Value, token: cancellationToken)
             .ConfigureAwait(false);
         if (stream.Count == 0)
@@ -45,11 +50,12 @@ public sealed class MartenLandingRepository : ILandingRepository
         }
 
         long expectedAfter = expectedVersion + events.Count;
-        _session.Events.Append(id.Value, expectedAfter, events);
+        using var session = _store.LightweightSession();
+        session.Events.Append(id.Value, expectedAfter, events);
         try
         {
-            await _session.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        } catch (ConcurrencyException)
+            await session.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        } catch (Exception exception) when (IsVersionConflict(exception))
         {
             return Result<long>.Failure(Error.Conflict(
                 LandingErrorCodes.VersionConflict,
@@ -57,5 +63,41 @@ public sealed class MartenLandingRepository : ILandingRepository
         }
 
         return Result<long>.Success(expectedAfter);
+    }
+
+    internal static bool IsVersionConflict(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        var pending = new Stack<Exception>();
+        pending.Push(exception);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (current is ConcurrencyException || current is ExistingStreamIdCollisionException)
+            {
+                return true;
+            }
+
+            if (current is PostgresException postgresException
+                && string.Equals(postgresException.SqlState, UniqueViolationSqlState, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (current.InnerException is not null)
+            {
+                pending.Push(current.InnerException);
+            }
+
+            if (current is AggregateException aggregate)
+            {
+                foreach (var inner in aggregate.InnerExceptions)
+                {
+                    pending.Push(inner);
+                }
+            }
+        }
+
+        return false;
     }
 }
