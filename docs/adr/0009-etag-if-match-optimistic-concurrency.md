@@ -16,6 +16,7 @@ The HTTP interface needs a way for clients to state the version they read and fo
 - Correction requests (`PUT`) must carry `If-Match` with exactly that one strong quoted form holding a non-negative integer. A missing header is rejected with 428 (`Landing.IfMatchRequired`); any other shape — wildcard, weak tag, unquoted, negative, non-numeric, or overflowing the version type — is rejected with 400 (`Landing.IfMatchInvalid`). The parsed integer becomes the expected stream version for the optimistic-concurrency check.
 - A parsed version that no longer matches the stream is rejected with 409 (`Landing.VersionConflict`); a sealed landing is rejected with 409 (`Landing.Sealed`) even when the values are identical and the version matches. A correction whose values are identical to the current state succeeds without appending an event.
 - Corrections do not use an idempotency key. Repeating a correction with the previously read entity tag is safe because the version check rejects it after the first successful correction moved the stream forward.
+- The server never retries a version conflict on the client's behalf. When parallel corrections race on the same version, exactly one append succeeds; each loser is reported inside its handler as a version conflict (409), so the client re-reads the current entity tag before correcting again. Retrying server-side would silently apply the correction on top of a version the client never saw, which is exactly the overwrite this contract exists to prevent.
 
 ## Consequences
 
