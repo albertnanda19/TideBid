@@ -48,6 +48,7 @@ app.UseApiIdempotency();
 var version1 = app.NewVersionedApi().MapGroup("/api/v{version:apiVersion}").HasApiVersion(1.0);
 version1.MapSystemProbe();
 version1.MapLandings();
+version1.MapLots();
 
 app.MapVersionedDocumentation();
 app.MapAuctionHub();
