@@ -6,6 +6,8 @@
     <PackageReference Include="Marten" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="QuestPDF" />
+    <PackageReference Include="QRCoder" />
     <PackageReference Include="WolverineFx" />
     <ProjectReference Include="..\TideBid.Landing.Application\TideBid.Landing.Application.csproj" />
     <ProjectReference Include="..\TideBid.Landing.Domain\TideBid.Landing.Domain.csproj" />

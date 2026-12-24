@@ -2,6 +2,7 @@ using Marten;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TideBid.Landing.Application.GetLotLabel;
 using TideBid.Landing.Application.Landings;
 using TideBid.Landing.Application.Lots;
 using TideBid.Landing.Domain.Landings;
@@ -25,6 +26,8 @@ public static class LandingModuleExtensions
             options.Events.AddEventType<LotGraded>();
         });
         services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(PublicWebOptions.FromConfiguration(configuration));
+        services.AddSingleton<ILotLabelRenderer, QuestPdfLotLabelRenderer>();
         if (services.Any(descriptor => descriptor.ServiceType == typeof(IDocumentStore)))
         {
             services.AddScoped<ILandingRepository, MartenLandingRepository>();
