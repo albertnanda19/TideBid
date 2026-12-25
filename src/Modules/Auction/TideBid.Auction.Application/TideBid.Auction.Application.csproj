@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Marten" />
+    <PackageReference Include="WolverineFx" />
     <ProjectReference Include="..\TideBid.Auction.Domain\TideBid.Auction.Domain.csproj" />
     <ProjectReference Include="..\TideBid.Auction.Contracts\TideBid.Auction.Contracts.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\TideBid.BuildingBlocks\TideBid.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\..\Modules\Landing\TideBid.Landing.Contracts\TideBid.Landing.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

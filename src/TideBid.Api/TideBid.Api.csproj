@@ -26,6 +26,8 @@
     <ProjectReference Include="..\Modules\Wallet\TideBid.Wallet.Infrastructure\TideBid.Wallet.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Settlement\TideBid.Settlement.Infrastructure\TideBid.Settlement.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Traceability\TideBid.Traceability.Infrastructure\TideBid.Traceability.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Auction\TideBid.Auction.Infrastructure\TideBid.Auction.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Auction\TideBid.Auction.Contracts\TideBid.Auction.Contracts.csproj" />
     <ProjectReference Include="..\Modules\Landing\TideBid.Landing.Contracts\TideBid.Landing.Contracts.csproj" />
     <ProjectReference Include="..\Modules\Wallet\TideBid.Wallet.Contracts\TideBid.Wallet.Contracts.csproj" />
     <ProjectReference Include="..\Modules\Settlement\TideBid.Settlement.Contracts\TideBid.Settlement.Contracts.csproj" />

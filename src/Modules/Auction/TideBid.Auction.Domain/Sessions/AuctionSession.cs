@@ -113,6 +113,29 @@ public sealed class AuctionSession : AggregateRoot<AuctionSessionId>
         return Result.Success();
     }
 
+    public static AuctionSession Restore(
+        AuctionSessionId id,
+        IReadOnlyList<SessionLot> lots,
+        TimeSpan tickInterval,
+        string composedBy,
+        DateTimeOffset composedAtUtc,
+        bool isCancelled,
+        string? cancelledBy,
+        DateTimeOffset? cancelledAtUtc)
+    {
+        ArgumentNullException.ThrowIfNull(lots);
+        ArgumentException.ThrowIfNullOrWhiteSpace(composedBy);
+        var session = new AuctionSession(id, lots.ToArray(), tickInterval, composedBy, composedAtUtc);
+        if (isCancelled)
+        {
+            session.IsCancelled = true;
+            session.CancelledBy = cancelledBy;
+            session.CancelledAtUtc = cancelledAtUtc;
+        }
+
+        return session;
+    }
+
     private static SessionLot[]? ValidateLots(IReadOnlyList<AuctionSessionLotInput>? lots, List<Error> errors)
     {
         if (lots is null || lots.Count == 0)

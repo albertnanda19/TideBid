@@ -354,6 +354,52 @@ public sealed class AuctionSessionTests
         session.IsCancelled.ShouldBeFalse();
     }
 
+    [Fact]
+    public void Restore_WithActiveState_PreservesStoredFields()
+    {
+        var session = AuctionSession.Restore(
+            _sessionId,
+            [new SessionLot(_lotId1, Money.FromRupiah(30000L), Money.FromRupiah(50000L), Money.FromRupiah(5000L))],
+            TimeSpan.FromMilliseconds(1500),
+            "auctioneer-1",
+            _now,
+            false,
+            null,
+            null);
+
+        session.Id.ShouldBe(_sessionId);
+        session.Lots[0].LotId.ShouldBe(_lotId1);
+        session.TickInterval.ShouldBe(TimeSpan.FromMilliseconds(1500));
+        session.ComposedBy.ShouldBe("auctioneer-1");
+        session.ComposedAtUtc.ShouldBe(_now);
+        session.IsActive.ShouldBeTrue();
+        session.CancelledBy.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Restore_WithCancelledState_PreservesCancellationAndRejectsSecondCancel()
+    {
+        var cancelledAt = _now.AddHours(2);
+        var session = AuctionSession.Restore(
+            _sessionId,
+            [new SessionLot(_lotId1, Money.FromRupiah(30000L), Money.FromRupiah(50000L), Money.FromRupiah(5000L))],
+            TimeSpan.FromMilliseconds(1500),
+            "auctioneer-1",
+            _now,
+            true,
+            "auctioneer-2",
+            cancelledAt);
+
+        session.IsCancelled.ShouldBeTrue();
+        session.CancelledBy.ShouldBe("auctioneer-2");
+        session.CancelledAtUtc.ShouldBe(cancelledAt);
+
+        var second = session.Cancel("auctioneer-3", new FakeTimeProvider(_now));
+
+        second.IsFailure.ShouldBeTrue();
+        second.Errors.Select(error => error.Code).ShouldBe([AuctionSessionErrorCodes.AlreadyCancelled]);
+    }
+
     private static AuctionSessionLotInput ValidLot(Guid lotId) => new(lotId, 30000L, 50000L, 5000L);
 
     private static Result<AuctionSession> ComposeWith(

@@ -31,4 +31,10 @@ public static class AuctionSessionErrorCodes
     public const string TickIntervalTooLarge = "AuctionSession.TickIntervalTooLarge";
 
     public const string AlreadyCancelled = "AuctionSession.AlreadyCancelled";
+
+    public const string NotFound = "AuctionSession.NotFound";
+
+    public const string LotNotFound = "AuctionSession.LotNotFound";
+
+    public const string LotAlreadyInActiveSession = "AuctionSession.LotAlreadyInActiveSession";
 }

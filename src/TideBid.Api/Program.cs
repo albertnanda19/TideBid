@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
 using TideBid.Api.Endpoints;
+using TideBid.Api.Endpoints.Auction;
 using TideBid.Api.Endpoints.Landing;
 using TideBid.Api.Errors;
 using TideBid.Api.Http;
@@ -9,6 +10,7 @@ using TideBid.Api.Persistence;
 using TideBid.Api.Realtime;
 using TideBid.Api.Security;
 using TideBid.Api.Versioning;
+using TideBid.Auction.Infrastructure;
 using TideBid.Landing.Infrastructure;
 using TideBid.ServiceDefaults;
 using TideBid.Settlement.Infrastructure;
@@ -32,6 +34,7 @@ bool infrastructureEnabled = builder.AddApiInfrastructure();
 builder.Services.AddApiRealtime(builder.Configuration, infrastructureEnabled);
 
 builder.Services.AddLandingModule(builder.Configuration);
+builder.Services.AddAuctionModule(builder.Configuration);
 builder.Services.AddWalletModule(builder.Configuration);
 builder.Services.AddSettlementModule(builder.Configuration);
 builder.Services.AddTraceabilityModule(builder.Configuration);
@@ -49,6 +52,7 @@ var version1 = app.NewVersionedApi().MapGroup("/api/v{version:apiVersion}").HasA
 version1.MapSystemProbe();
 version1.MapLandings();
 version1.MapLots();
+version1.MapAuctionSessions();
 
 app.MapVersionedDocumentation();
 app.MapAuctionHub();
