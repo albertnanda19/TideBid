@@ -40,6 +40,7 @@ internal sealed class KestrelLandingTestHost : IDisposable
         environment ??= Environments.Development;
         LandingRepository = new InMemoryLandingRepository();
         LotRepository = new InMemoryLotRepository(LandingRepository);
+        LotListRepository = new InMemoryLotListRepository(LotRepository, LandingRepository);
         IdempotencyStore = new InMemoryIdempotencyStore();
         TimeProvider = new MutableTimeProvider(LandingTestApiFactory.InitialNow);
 
@@ -73,6 +74,8 @@ internal sealed class KestrelLandingTestHost : IDisposable
         builder.Services.AddSingleton<ILandingRepository>(LandingRepository);
         builder.Services.RemoveAll<ILotRepository>();
         builder.Services.AddSingleton<ILotRepository>(LotRepository);
+        builder.Services.RemoveAll<ILotListRepository>();
+        builder.Services.AddSingleton<ILotListRepository>(LotListRepository);
         builder.Services.RemoveAll<IIdempotencyStore>();
         builder.Services.AddSingleton<IIdempotencyStore>(IdempotencyStore);
         builder.Services.RemoveAll<TimeProvider>();
@@ -106,6 +109,8 @@ internal sealed class KestrelLandingTestHost : IDisposable
     public InMemoryLandingRepository LandingRepository { get; }
 
     public InMemoryLotRepository LotRepository { get; }
+
+    public InMemoryLotListRepository LotListRepository { get; }
 
     public InMemoryIdempotencyStore IdempotencyStore { get; }
 

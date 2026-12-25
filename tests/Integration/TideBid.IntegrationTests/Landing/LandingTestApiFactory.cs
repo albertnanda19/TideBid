@@ -21,6 +21,8 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
 
     public InMemoryLotRepository LotRepository { get; }
 
+    public InMemoryLotListRepository LotListRepository { get; }
+
     private readonly string _publicWebBaseUrl;
 
     private readonly string? _lotLabelTimeZone;
@@ -31,6 +33,7 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
         _publicWebBaseUrl = publicWebBaseUrl;
         _lotLabelTimeZone = lotLabelTimeZone;
         LotRepository = new InMemoryLotRepository(LandingRepository);
+        LotListRepository = new InMemoryLotListRepository(LotRepository, LandingRepository);
     }
 
     public InMemoryIdempotencyStore IdempotencyStore { get; } = new();
@@ -52,6 +55,8 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
             services.AddSingleton<ILandingRepository>(LandingRepository);
             services.RemoveAll<ILotRepository>();
             services.AddSingleton<ILotRepository>(LotRepository);
+            services.RemoveAll<ILotListRepository>();
+            services.AddSingleton<ILotListRepository>(LotListRepository);
             services.RemoveAll<IIdempotencyStore>();
             services.AddSingleton<IIdempotencyStore>(IdempotencyStore);
             services.RemoveAll<TimeProvider>();

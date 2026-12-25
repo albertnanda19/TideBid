@@ -25,6 +25,14 @@ internal sealed class InMemoryLotRepository(InMemoryLandingRepository landingRep
         }
     }
 
+    public IReadOnlyList<Lot> LoadAll()
+    {
+        lock (_gate)
+        {
+            return _streams.Select(stream => Lot.Restore(LotId.FromGuid(stream.Key), stream.Value.ToArray())).ToList();
+        }
+    }
+
     public Task<Lot?> LoadAsync(LotId id, CancellationToken cancellationToken = default)
     {
         lock (_gate)

@@ -59,7 +59,9 @@ internal static class KeycloakAuthenticationExtensions
             .AddPolicy(ApiRoles.Auctioneer, policy => policy.RequireRole(ApiRoles.Auctioneer))
             .AddPolicy(ApiRoles.Buyer, policy => policy.RequireRole(ApiRoles.Buyer))
             .AddPolicy(ApiRoles.Admin, policy => policy.RequireRole(ApiRoles.Admin))
-            .AddPolicy(ApiRoles.OfficerOrAdmin, policy => policy.RequireRole(ApiRoles.Officer, ApiRoles.Admin));
+            .AddPolicy(ApiRoles.OfficerOrAdmin, policy => policy.RequireRole(ApiRoles.Officer, ApiRoles.Admin))
+            .AddPolicy(ApiRoles.AuctioneerOrAdmin, policy => policy.RequireRole(ApiRoles.Auctioneer, ApiRoles.Admin))
+            .AddPolicy(ApiRoles.OfficerAuctioneerOrAdmin, policy => policy.RequireRole(ApiRoles.Officer, ApiRoles.Auctioneer, ApiRoles.Admin));
 
         return services;
     }

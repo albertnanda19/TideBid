@@ -44,7 +44,6 @@ public sealed class LotAuthorizationTests
     [Theory]
     [InlineData("fisher")]
     [InlineData("buyer")]
-    [InlineData("auctioneer")]
     public async Task GetLot_WithNonReaderRole_Returns403(string role)
     {
         using var factory = new LandingTestApiFactory();
@@ -54,6 +53,20 @@ public sealed class LotAuthorizationTests
         using var response = await LandingTestRequests.SendGetLotAsync(client, lotId, LandingTestRequests.Auth(role, $"{role}-1"));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    [Trait("Requirement", "FR-03")]
+    public async Task GetLot_WithAuctioneerRole_Returns200()
+    {
+        using var factory = new LandingTestApiFactory();
+        using var client = factory.CreateClient();
+        string lotId = await CreateLotAsync(client);
+
+        using var response = await LandingTestRequests.SendGetLotAsync(client, lotId, LandingTestRequests.AuctioneerAuth);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        LandingTestRequests.RequiredHeader(response, "ETag").ShouldBe("\"2\"");
     }
 
     [Fact]

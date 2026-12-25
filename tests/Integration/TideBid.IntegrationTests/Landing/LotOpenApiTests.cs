@@ -53,6 +53,13 @@ public sealed class LotOpenApiTests
         labelResponses.TryGetProperty("404", out _).ShouldBeTrue();
         labelResponses.TryGetProperty("429", out _).ShouldBeTrue();
         labelResponses.TryGetProperty("500", out _).ShouldBeTrue();
+        var list = paths.GetProperty("/api/v1/lots").GetProperty("get");
+        list.GetProperty("summary").GetString().ShouldNotBeNullOrWhiteSpace();
+        var listResponses = list.GetProperty("responses");
+        listResponses.TryGetProperty("200", out _).ShouldBeTrue();
+        listResponses.TryGetProperty("400", out _).ShouldBeTrue();
+        listResponses.TryGetProperty("401", out _).ShouldBeTrue();
+        listResponses.TryGetProperty("403", out _).ShouldBeTrue();
     }
 
     private static void AssertRequiredHeaderParameter(JsonElement operation, string name)

@@ -1,3 +1,4 @@
+using JasperFx.Events.Projections;
 using Marten;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +8,7 @@ using TideBid.Landing.Application.Landings;
 using TideBid.Landing.Application.Lots;
 using TideBid.Landing.Domain.Landings;
 using TideBid.Landing.Domain.Lots;
+using TideBid.Landing.Infrastructure.Projections;
 
 namespace TideBid.Landing.Infrastructure;
 
@@ -24,6 +26,13 @@ public static class LandingModuleExtensions
             options.Events.AddEventType<LandingSealed>();
             options.Events.AddEventType<LotRegistered>();
             options.Events.AddEventType<LotGraded>();
+            options.Projections.Add<LotListProjection>(ProjectionLifecycle.Inline);
+            options.Projections.Add<LandingSummaryProjection>(ProjectionLifecycle.Inline);
+            var lotListSchema = options.Schema.For<LotListItem>();
+            lotListSchema.DatabaseSchemaName(LandingReadModelSchema.Name);
+            lotListSchema.Index(item => item.Status);
+            lotListSchema.Index(item => item.CreatedAtUtc);
+            options.Schema.For<LandingSummary>().DatabaseSchemaName(LandingReadModelSchema.Name);
         });
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(PublicWebOptions.FromConfiguration(configuration));
@@ -33,6 +42,7 @@ public static class LandingModuleExtensions
         {
             services.AddScoped<ILandingRepository, MartenLandingRepository>();
             services.AddScoped<ILotRepository, MartenLotRepository>();
+            services.AddScoped<ILotListRepository, MartenLotListRepository>();
         }
         services.AddLandingValidators();
         services.AddLotValidators();

@@ -40,16 +40,26 @@ internal static class LotEndpoints
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .RequireAuthorization(ApiRoles.Officer)
             .RequireIdempotencyKey();
+        group.MapGet("/lots", ListLotsAsync)
+            .WithName("ListLots")
+            .WithSummary("Lists fish lots for auction session composition.")
+            .WithDescription("Returns one page of fish lots with status, vessel name, catch zone and landed-at time. Query parameters: page (starts at 1, default 1), pageSize (default 20, maximum 100), sort (createdAtUtc for ascending or -createdAtUtc for descending, default -createdAtUtc) and an optional status filter (Available or Scheduled). Invalid values return 400 with a stable Lot.* code. Requires the auctioneer or admin role.")
+            .Produces<LotListRepresentation>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireAuthorization(ApiRoles.AuctioneerOrAdmin);
         group.MapGet("/lots/{lotId}", GetLotAsync)
             .WithName("GetLot")
             .WithSummary("Returns a fish lot.")
-            .WithDescription("Returns the fish lot with the given id together with its stream version as a strong ETag header. Requires the officer or admin role.")
+            .WithDescription("Returns the fish lot with the given id together with its stream version as a strong ETag header. Requires the officer, auctioneer or admin role.")
             .Produces<LotRepresentation>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .RequireAuthorization(ApiRoles.OfficerOrAdmin);
+            .RequireAuthorization(ApiRoles.OfficerAuctioneerOrAdmin);
         group.MapGet("/lots/{lotId}/label", GetLotLabelAsync)
             .WithName("GetLotLabel")
             .WithSummary("Downloads the PDF label for a fish lot.")
@@ -93,6 +103,22 @@ internal static class LotEndpoints
             httpContext.Response.Headers.ETag = LandingETag.Format(lot.Version);
             return TypedResults.Created($"/api/v1/lots/{lot.LotId}", LotRepresentation.FromLot(lot));
         });
+    }
+
+    private static async Task<IResult> ListLotsAsync(
+        int? page,
+        int? pageSize,
+        string? sort,
+        string? status,
+        HttpContext httpContext,
+        [FromServices] IMessageBus bus,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(httpContext);
+        ArgumentNullException.ThrowIfNull(bus);
+        var query = new GetLotsQuery(page ?? 1, pageSize ?? 20, sort, status);
+        var result = await bus.InvokeAsync<Result<LotListResponse>>(query, cancellationToken).ConfigureAwait(false);
+        return result.ToProblemResult(httpContext, list => TypedResults.Ok(LotListRepresentation.FromList(list)));
     }
 
     private static async Task<IResult> GetLotAsync(string lotId, HttpContext httpContext, [FromServices] IMessageBus bus, CancellationToken cancellationToken)

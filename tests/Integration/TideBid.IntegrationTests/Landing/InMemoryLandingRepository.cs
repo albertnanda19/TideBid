@@ -27,6 +27,14 @@ internal sealed class InMemoryLandingRepository : ILandingRepository
         }
     }
 
+    public IReadOnlyList<LandingAggregate> LoadAll()
+    {
+        lock (_gate)
+        {
+            return _streams.Select(stream => LandingAggregate.Restore(LandingId.FromGuid(stream.Key), stream.Value.ToArray())).ToList();
+        }
+    }
+
     public LandingId SeedSealedLanding()
     {
         var id = LandingId.FromGuid(Guid.Parse("01890f3a-7c2d-7e1a-9b3c-1234567890ab"));

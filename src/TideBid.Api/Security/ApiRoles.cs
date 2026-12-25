@@ -13,4 +13,8 @@ internal static class ApiRoles
     public const string Admin = "admin";
 
     public const string OfficerOrAdmin = "officer-or-admin";
+
+    public const string AuctioneerOrAdmin = "auctioneer-or-admin";
+
+    public const string OfficerAuctioneerOrAdmin = "officer-auctioneer-or-admin";
 }

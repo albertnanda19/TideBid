@@ -35,4 +35,12 @@ public static class LotErrorCodes
     public const string AlreadyGraded = "Lot.AlreadyGraded";
 
     public const string VersionConflict = "Lot.VersionConflict";
+
+    public const string PageInvalid = "Lot.PageInvalid";
+
+    public const string PageSizeInvalid = "Lot.PageSizeInvalid";
+
+    public const string SortInvalid = "Lot.SortInvalid";
+
+    public const string StatusInvalid = "Lot.StatusInvalid";
 }

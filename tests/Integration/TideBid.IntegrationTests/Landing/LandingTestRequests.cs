@@ -10,6 +10,8 @@ internal static class LandingTestRequests
 
     public const string AdminAuth = "admin:admin-1";
 
+    public const string AuctioneerAuth = "auctioneer:auctioneer-1";
+
     public static string Auth(string role, string? subject = null) => subject is null ? role : $"{role}:{subject}";
 
     public static string BodyJson(
@@ -102,6 +104,13 @@ internal static class LandingTestRequests
     public static async Task<HttpResponseMessage> SendGetLotAsync(HttpClient client, string lotId, string? auth)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/lots/{lotId}");
+        AddAuthHeader(request, auth);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
+    }
+
+    public static async Task<HttpResponseMessage> SendGetLotsAsync(HttpClient client, string queryString, string? auth)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/lots{queryString}");
         AddAuthHeader(request, auth);
         return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
