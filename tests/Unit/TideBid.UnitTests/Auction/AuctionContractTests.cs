@@ -46,15 +46,33 @@ public sealed class AuctionContractTests
     {
         var command = new ComposeAuctionSessionCommand(
         [
-            new AuctionSessionLotRequest(_lotId1, 30000L, 50000L, 5000L),
+            new AuctionSessionLotRequest(_lotId1, 50000L, 5000L),
         ], 1500, "auctioneer-1");
 
         command.Lots.Count.ShouldBe(1);
         command.Lots[0].LotId.ShouldBe(_lotId1);
-        command.Lots[0].ReservePricePerKgRupiah.ShouldBe(30000L);
         command.Lots[0].StartingPricePerKgRupiah.ShouldBe(50000L);
         command.Lots[0].PriceStepPerKgRupiah.ShouldBe(5000L);
         command.TickIntervalMilliseconds.ShouldBe(1500);
         command.ComposedBy.ShouldBe("auctioneer-1");
+    }
+
+    [Fact]
+    public void AuctionSessionLotRequest_ExposesOnlyLotIdStartingPriceAndPriceStep()
+    {
+        typeof(AuctionSessionLotRequest).GetProperties()
+            .Select(property => property.Name)
+            .ShouldBe(["LotId", "StartingPricePerKgRupiah", "PriceStepPerKgRupiah"]);
+    }
+
+    [Fact]
+    public void AuctionSessionLotResponse_CarriesReservePriceSnapshot()
+    {
+        var response = new AuctionSessionLotResponse(_lotId1, 30000L, 50000L, 5000L);
+
+        response.LotId.ShouldBe(_lotId1);
+        response.ReservePricePerKgRupiah.ShouldBe(30000L);
+        response.StartingPricePerKgRupiah.ShouldBe(50000L);
+        response.PriceStepPerKgRupiah.ShouldBe(5000L);
     }
 }
