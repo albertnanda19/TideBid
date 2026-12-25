@@ -12,6 +12,9 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
     private static readonly Action<ILogger, string, int, Exception?> _logBadHttpRequest =
         LoggerMessage.Define<string, int>(LogLevel.Warning, new EventId(1002, "BadHttpRequest"), "Bad HTTP request while processing {RequestPath} with status {StatusCode}");
 
+    private static readonly Action<ILogger, string, string, Exception?> _logTransactionalConflict =
+        LoggerMessage.Define<string, string>(LogLevel.Warning, new EventId(1003, "TransactionalConflict"), "Transactional conflict while processing {RequestPath} with code {ErrorCode}");
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
@@ -23,6 +26,14 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
             httpContext.Response.StatusCode = statusCode;
             var problem = ProblemDetailsFactory.Create(httpContext, statusCode, ProblemDetailsFactory.DetailForStatus(statusCode), ProblemDetailsFactory.CodeForStatus(statusCode));
             await TypedResults.Problem(problem).ExecuteAsync(httpContext).ConfigureAwait(false);
+            return true;
+        }
+
+        if (TransactionalConflictErrorMapper.TryMap(exception, out var conflict) && conflict is not null)
+        {
+            _logTransactionalConflict(logger, httpContext.Request.Path.ToString(), conflict.Code, null);
+            httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+            await TypedResults.Problem(ProblemDetailsFactory.CreateFromErrors(httpContext, [conflict])).ExecuteAsync(httpContext).ConfigureAwait(false);
             return true;
         }
 

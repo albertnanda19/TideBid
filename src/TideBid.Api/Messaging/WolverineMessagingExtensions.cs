@@ -44,6 +44,10 @@ internal static class WolverineMessagingExtensions
                 .RetryWithCooldown(retryDelays)
                 .WithFullJitter()
                 .Then.MoveToErrorQueue();
+            options.Policies.OnException<Exception>()
+                .RetryWithCooldown(retryDelays)
+                .WithFullJitter()
+                .Then.MoveToErrorQueue();
 
             options.UseRabbitMqUsingNamedConnection(InfrastructureConnectionNames.RabbitMq)
                 .AutoProvision()
