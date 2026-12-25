@@ -35,9 +35,13 @@ public sealed class Lot : AggregateRoot<LotId>
 
     public string? GradedBy { get; private set; }
 
+    public Guid? ScheduledSessionId { get; private set; }
+
     public long Version { get; private set; }
 
     public bool IsGraded => Grade.HasValue;
+
+    public bool IsScheduled => ScheduledSessionId.HasValue;
 
     public static Result<Lot> Register(
         LotId id,
@@ -83,6 +87,7 @@ public sealed class Lot : AggregateRoot<LotId>
         var lot = new Lot(id);
         bool started = false;
         bool graded = false;
+        bool scheduled = false;
         foreach (var domainEvent in events)
         {
             switch (domainEvent)
@@ -104,6 +109,27 @@ public sealed class Lot : AggregateRoot<LotId>
 
                     lot.Apply(gradedEvent);
                     graded = true;
+                    break;
+                case LotScheduled scheduledEvent:
+                    if (!started || scheduledEvent.LotId != id)
+                    {
+                        throw new InvalidOperationException("Lot stream is missing its LotRegistered event.");
+                    }
+
+                    lot.Apply(scheduledEvent);
+                    scheduled = true;
+                    break;
+                case LotDescheduled descheduledEvent:
+                    if (!started
+                        || !scheduled
+                        || descheduledEvent.LotId != id
+                        || descheduledEvent.AuctionSessionId != lot.ScheduledSessionId)
+                    {
+                        throw new InvalidOperationException("Lot stream deschedules a session the lot is not scheduled for.");
+                    }
+
+                    lot.Apply(descheduledEvent);
+                    scheduled = false;
                     break;
                 default:
                     throw new InvalidOperationException($"Unknown lot event type '{domainEvent.GetType().Name}'.");
@@ -136,6 +162,42 @@ public sealed class Lot : AggregateRoot<LotId>
         return Result.Success();
     }
 
+    public Result Schedule(Guid auctionSessionId, DateTimeOffset scheduledAtUtc)
+    {
+        if (auctionSessionId == Guid.Empty)
+        {
+            return Result.Failure(Error.Validation(LotErrorCodes.AuctionSessionIdRequired, "Auction session id is required."));
+        }
+
+        if (ScheduledSessionId == auctionSessionId)
+        {
+            return Result.Failure(Error.Conflict(LotErrorCodes.AlreadyScheduled, "The lot is already scheduled for this auction session."));
+        }
+
+        var scheduled = new LotScheduled(Id, auctionSessionId, scheduledAtUtc.ToUniversalTime());
+        Apply(scheduled);
+        AddDomainEvent(scheduled);
+        return Result.Success();
+    }
+
+    public Result Deschedule(Guid auctionSessionId, DateTimeOffset descheduledAtUtc)
+    {
+        if (auctionSessionId == Guid.Empty)
+        {
+            return Result.Failure(Error.Validation(LotErrorCodes.AuctionSessionIdRequired, "Auction session id is required."));
+        }
+
+        if (ScheduledSessionId != auctionSessionId)
+        {
+            return Result.Failure(Error.Conflict(LotErrorCodes.NotScheduled, "The lot is not scheduled for this auction session."));
+        }
+
+        var descheduled = new LotDescheduled(Id, auctionSessionId, descheduledAtUtc.ToUniversalTime());
+        Apply(descheduled);
+        AddDomainEvent(descheduled);
+        return Result.Success();
+    }
+
     private void Apply(LotRegistered registered)
     {
         LandingId = registered.LandingId;
@@ -152,6 +214,18 @@ public sealed class Lot : AggregateRoot<LotId>
         Grade = LotGrade.FromValidated(graded.Grade);
         GradedAtUtc = graded.GradedAtUtc.ToUniversalTime();
         GradedBy = graded.GradedBy;
+        Version++;
+    }
+
+    private void Apply(LotScheduled scheduled)
+    {
+        ScheduledSessionId = scheduled.AuctionSessionId;
+        Version++;
+    }
+
+    private void Apply(LotDescheduled descheduled)
+    {
+        ScheduledSessionId = null;
         Version++;
     }
 }

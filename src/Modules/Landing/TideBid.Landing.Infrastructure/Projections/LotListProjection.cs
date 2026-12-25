@@ -30,4 +30,22 @@ public sealed partial class LotListProjection : SingleStreamProjection<LotListIt
         item.Grade = graded.Data.Grade;
         item.Version = graded.Version;
     }
+
+    public static void Apply(IEvent<LotScheduled> scheduled, LotListItem item)
+    {
+        ArgumentNullException.ThrowIfNull(scheduled);
+        ArgumentNullException.ThrowIfNull(item);
+        item.Status = LotListStatus.Scheduled;
+        item.AuctionSessionId = scheduled.Data.AuctionSessionId;
+        item.Version = scheduled.Version;
+    }
+
+    public static void Apply(IEvent<LotDescheduled> descheduled, LotListItem item)
+    {
+        ArgumentNullException.ThrowIfNull(descheduled);
+        ArgumentNullException.ThrowIfNull(item);
+        item.Status = LotListStatus.Available;
+        item.AuctionSessionId = null;
+        item.Version = descheduled.Version;
+    }
 }

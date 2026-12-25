@@ -19,4 +19,6 @@ public sealed class LotListItem
     public DateTimeOffset CreatedAtUtc { get; set; }
 
     public string Status { get; set; } = string.Empty;
+
+    public Guid? AuctionSessionId { get; set; }
 }

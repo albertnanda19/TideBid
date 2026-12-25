@@ -34,6 +34,12 @@ public static class LotErrorCodes
 
     public const string AlreadyGraded = "Lot.AlreadyGraded";
 
+    public const string AuctionSessionIdRequired = "Lot.AuctionSessionIdRequired";
+
+    public const string AlreadyScheduled = "Lot.AlreadyScheduled";
+
+    public const string NotScheduled = "Lot.NotScheduled";
+
     public const string VersionConflict = "Lot.VersionConflict";
 
     public const string PageInvalid = "Lot.PageInvalid";
