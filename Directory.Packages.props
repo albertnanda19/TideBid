@@ -72,7 +72,7 @@
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.RabbitMq" Version="4.17.0" />
     <PackageVersion Include="Verify.XunitV3" Version="32.0.1" />
-    <PackageVersion Include="WolverineFx" Version="7.2.0" />
+    <PackageVersion Include="WolverineFx" Version="7.4.3" />
     <PackageVersion Include="WolverineFx.Marten" Version="7.2.0" />
     <PackageVersion Include="WolverineFx.Postgresql" Version="7.2.0" />
     <PackageVersion Include="WolverineFx.RabbitMQ" Version="7.2.0" />
