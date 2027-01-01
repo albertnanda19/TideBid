@@ -18,13 +18,13 @@ The hard part is concurrency: many buyers can take the same lot in the same mill
 
 ## Project status
 
-TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP host of the API. Vessel landing recording is implemented: `POST /api/v1/landings` (officer role, `Idempotency-Key` required), `GET /api/v1/landings/{landingId}` (officer or admin), and `PUT /api/v1/landings/{landingId}` (officer, `If-Match` required), with strong `ETag` versioning and RFC 9457 ProblemDetails errors carrying a stable `code`. Lot creation and grading is implemented: `POST /api/v1/landings/{landingId}/lots` (officer role, `Idempotency-Key` required), `GET /api/v1/lots/{lotId}` (officer or admin), and `GET /api/v1/lots/{lotId}/label` (officer or admin), with the same `ETag` versioning and ProblemDetails errors. The remaining business features — the auction clock itself, wallet and settlement, traceability pages, and the Blazor feature screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
+TideBid is in an early foundation stage. The repository scaffold is in place: the full solution layout, shared building blocks (result handling, strongly typed identifiers, aggregate base types), and the HTTP host of the API. Vessel landing recording is implemented: `POST /api/v1/landings` (officer role, `Idempotency-Key` required), `GET /api/v1/landings/{landingId}` (officer or admin), and `PUT /api/v1/landings/{landingId}` (officer, `If-Match` required), with strong `ETag` versioning and RFC 9457 ProblemDetails errors carrying a stable `code`. Lot creation and grading is implemented: `POST /api/v1/landings/{landingId}/lots` (officer role, `Idempotency-Key` required), `GET /api/v1/lots/{lotId}` (officer or admin), and `GET /api/v1/lots/{lotId}/label` (officer or admin), with the same `ETag` versioning and ProblemDetails errors. Auction session composition is also implemented: an auctioneer can list lots (`GET /api/v1/lots`, auctioneer or admin), compose a session (`POST /api/v1/auction-sessions`, auctioneer only, `Idempotency-Key` required), read a session (`GET /api/v1/auction-sessions/{sessionId}`, auctioneer or admin), and cancel a session (`POST /api/v1/auction-sessions/{sessionId}/cancel`, auctioneer only, `Idempotency-Key` required); the auctioneer can also read a single lot (`GET /api/v1/lots/{lotId}`, officer, auctioneer, or admin). The remaining business features — starting a session and running the auction clock itself (including TAKE and auction SignalR notifications), wallet and settlement, traceability pages, and the Blazor feature screens — are planned but not implemented yet. Several infrastructure packages are already pinned in central package management for the upcoming feature work.
 
 There are no benchmark results or screenshots yet, and none are claimed here.
 
 ## Architecture
 
-TideBid is a modular monolith with one separate service. The modules `Landing`, `Wallet`, `Settlement`, and `Traceability` live inside `TideBid.Api` behind strict module boundaries. Only the auction clock runs separately in `TideBid.AuctionEngine`, because it alone needs millisecond-level responsiveness, horizontal scaling, and per-lot failover. Clients talk only to the API and its SignalR hub; the API calls Orleans grains, and grains stream price ticks back through the API to connected clients.
+TideBid is a modular monolith with one separate service. The modules `Landing`, `Auction`, `Wallet`, `Settlement`, and `Traceability` live inside `TideBid.Api` behind strict module boundaries. Only the auction clock runs separately in `TideBid.AuctionEngine`, because it alone needs millisecond-level responsiveness, horizontal scaling, and per-lot failover. Clients talk only to the API and its SignalR hub; the API calls Orleans grains, and grains stream price ticks back through the API to connected clients.
 
 ```mermaid
 flowchart TB
@@ -71,6 +71,8 @@ Key architectural choices are recorded as Architecture Decision Records in [`doc
 - [0008 Event-sourced landing record](docs/adr/0008-event-sourced-landing-record.md)
 - [0009 Strong ETag and If-Match](docs/adr/0009-etag-if-match-optimistic-concurrency.md)
 - [0010 Atomic lot creation and landing seal](docs/adr/0010-atomic-lot-creation-and-landing-seal.md)
+- [0011 Transactional outbox foundation](docs/adr/0011-transactional-outbox-foundation.md)
+- [0012 Auction session module](docs/adr/0012-auction-session-module.md)
 
 ## Tech stack
 
@@ -99,7 +101,7 @@ All components are free and open source and run locally. Payments are simulated 
 
 ## Repository structure
 
-The solution contains 34 projects with central package management (`Directory.Packages.props`) and shared build settings (`Directory.Build.props`).
+The solution contains 38 projects with central package management (`Directory.Packages.props`) and shared build settings (`Directory.Build.props`).
 
 ```text
 tidebid/
@@ -112,6 +114,7 @@ tidebid/
 │   ├── TideBid.Web/                     Blazor Web App
 │   ├── TideBid.Web.Client/              Blazor WebAssembly client
 │   ├── Modules/
+│   │   ├── Auction/                     Domain, Application, Infrastructure, Contracts
 │   │   ├── Landing/                     Domain, Application, Infrastructure, Contracts
 │   │   ├── Wallet/                      Domain, Application, Infrastructure, Contracts
 │   │   ├── Settlement/                  Domain, Application, Infrastructure, Contracts
@@ -180,7 +183,7 @@ A sale lot is created from a recorded landing and graded in the same officer act
 | Endpoint | Role | Required headers | Success |
 |---|---|---|---|
 | `POST /api/v1/landings/{landingId}/lots` | `officer` | `Authorization: Bearer <token>`, `Idempotency-Key: <key>`, `Content-Type: application/json` | `201 Created` with `Location: /api/v1/lots/{lotId}` and strong `ETag: "2"` |
-| `GET /api/v1/lots/{lotId}` | `officer` or `admin` | `Authorization: Bearer <token>` | `200 OK` with strong `ETag: "2"` |
+| `GET /api/v1/lots/{lotId}` | `officer`, `auctioneer`, or `admin` | `Authorization: Bearer <token>` | `200 OK` with strong `ETag: "2"` |
 | `GET /api/v1/lots/{lotId}/label` | `officer` or `admin` | `Authorization: Bearer <token>` (no idempotency key) | `200 OK`, `application/pdf` download named `lot-{lotId}-label.pdf` |
 
 ```bash
@@ -224,6 +227,110 @@ The label endpoint returns a one-page 100 × 70 mm PDF showing a QR code, the lo
 The landing time on the label is shown in the auction house time zone, together with that zone's UTC offset. Configure it with `LotLabel:TimeZone` (environment variable `LotLabel__TimeZone`): an IANA time zone identifier such as `Asia/Jakarta`, `Asia/Makassar`, or `Asia/Jayapura`. When the value is empty or unset, `Asia/Jakarta` is used. Conversion happens only while the label is rendered — the stored landing time, domain events, database values, and API responses remain in UTC — so a landing recorded at `2026-12-23T23:00:00Z` is printed as `2026-12-24T06:00:00+07:00` under the default. If the configured zone is unknown to the operating system, the label endpoint returns `500` with code `Lot.LabelTimeZoneInvalid` and never exposes the configured value.
 
 Two honest limitations: the public `/qr/{lotId}` page does not exist yet, so the QR code currently points to a future page (FR-15); and a lot cannot be corrected after creation — there is no lot update endpoint.
+
+## Composing an auction session
+
+An auctioneer builds an auction session from existing lots: an ordered list of lots, each with a starting price and a price step in whole rupiah per kilogram, plus one tick interval for the whole session. Session management lives in the `Auction` module inside `TideBid.Api` ([ADR 0012, Auction session module](docs/adr/0012-auction-session-module.md)); executing the descending clock in `TideBid.AuctionEngine` is separate future work. The composer and canceller identities are taken from the authenticated subject claim, never from the request body. The reserve price is never supplied by the client: it is read server-side from the Landing module at composition time and snapshotted into the session, so later changes to a lot never rewrite a composed session. A composed session is immutable — the only transition is cancellation, which releases its lots so they can be composed again.
+
+| Endpoint | Role | Required headers | Success |
+|---|---|---|---|
+| `GET /api/v1/lots` | `auctioneer` or `admin` | `Authorization: Bearer <token>` | `200 OK` with one page of lots (`page`, `pageSize`, `totalCount`, `items`) |
+| `POST /api/v1/auction-sessions` | `auctioneer` | `Authorization: Bearer <token>`, `Idempotency-Key: <key>`, `Content-Type: application/json` | `201 Created` with `Location: /api/v1/auction-sessions/{sessionId}` and strong `ETag: "1"` |
+| `GET /api/v1/auction-sessions/{sessionId}` | `auctioneer` or `admin` | `Authorization: Bearer <token>` | `200 OK` with strong `ETag: "1"` (active) or `"2"` (cancelled) |
+| `POST /api/v1/auction-sessions/{sessionId}/cancel` | `auctioneer` | `Authorization: Bearer <token>`, `Idempotency-Key: <key>` (no request body) | `200 OK` with strong `ETag: "2"` and `isCancelled: true` |
+| `GET /api/v1/lots/{lotId}` | `officer`, `auctioneer`, or `admin` | `Authorization: Bearer <token>` | `200 OK` with strong `ETag` carrying the lot stream version |
+
+The list endpoint accepts `page` (starts at 1, default 1), `pageSize` (default 20, maximum 100), `sort` (`createdAtUtc` ascending or `-createdAtUtc` descending, default descending), and an optional `status` filter (`Available` or `Scheduled`). Invalid values return `400` with a stable `Lot.*` code. The lot detail endpoint returns the same lot fields as lot creation, including `reservePricePerKgRupiah` and `version`; it carries no scheduling status — use the list endpoint for `status`. The PDF label endpoint remains `officer` or `admin` only.
+
+```bash
+curl -s "<api-base-url>/api/v1/lots?page=1&pageSize=20&sort=-createdAtUtc&status=Available" \
+  -H "Authorization: Bearer <access-token>"
+```
+
+```json
+{
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1,
+  "items": [
+    {
+      "lotId": "<lot-id>",
+      "landingId": "<landing-id>",
+      "speciesCode": "SKJ",
+      "speciesEnglishName": "Skipjack Tuna",
+      "speciesScientificName": "Katsuwonus pelamis",
+      "grade": "A",
+      "weightKg": 25.5,
+      "reservePricePerKgRupiah": 30000,
+      "version": 2,
+      "createdAtUtc": "2026-01-01T00:00:00+00:00",
+      "status": "Available",
+      "vesselName": "KM Sinar",
+      "catchZoneCode": "571",
+      "landedAtUtc": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
+```
+
+```bash
+curl -s -X POST "<api-base-url>/api/v1/auction-sessions" \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Idempotency-Key: <idempotency-key>" \
+  -H "Content-Type: application/json" \
+  -d '{"lots":[{"lotId":"<lot-id>","startingPricePerKgRupiah":50000,"priceStepPerKgRupiah":5000}],"tickIntervalMilliseconds":1000}'
+```
+
+```json
+{
+  "auctionSessionId": "<session-id>",
+  "lots": [
+    {
+      "lotId": "<lot-id>",
+      "reservePricePerKgRupiah": 30000,
+      "startingPricePerKgRupiah": 50000,
+      "priceStepPerKgRupiah": 5000
+    }
+  ],
+  "tickIntervalMilliseconds": 1000,
+  "composedBy": "<composer-subject>",
+  "composedAtUtc": "2026-01-01T00:00:00+00:00",
+  "isCancelled": false,
+  "cancelledBy": null,
+  "cancelledAtUtc": null
+}
+```
+
+The request carries no reserve price — that field is not part of the contract, and any value sent is ignored; the response always shows the server-side snapshot. Cancelling sends no body:
+
+```bash
+curl -s -X POST "<api-base-url>/api/v1/auction-sessions/<session-id>/cancel" \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Idempotency-Key: <idempotency-key>"
+```
+
+The successful cancel response is the session representation above with `isCancelled: true`, `cancelledBy` and `cancelledAtUtc` filled in, and `ETag: "2"`.
+
+Composition rules (all violations are collected and returned together as `400` ProblemDetails with stable `AuctionSession.*` codes):
+
+- **Lots:** 1 to 100 lots, no duplicates, every `lotId` present (`AuctionSession.LotsRequired`, `AuctionSession.TooManyLots`, `AuctionSession.LotIdRequired`, `AuctionSession.DuplicateLotId`). List order is preserved in the response and is the execution order when the clock runs.
+- **Tick interval** (`tickIntervalMilliseconds`): required, no default, between 100 and 5000 milliseconds inclusive (`AuctionSession.TickIntervalTooSmall`, `AuctionSession.TickIntervalTooLarge`).
+- **Starting price** (`startingPricePerKgRupiah`): greater than the lot reserve price snapshot and at most 20000000 rupiah per kilogram (`AuctionSession.StartingPriceNotAboveReservePrice`, `AuctionSession.StartingPriceTooLarge`).
+- **Price step** (`priceStepPerKgRupiah`): greater than zero and at most the difference between the starting price and the reserve price snapshot (`AuctionSession.PriceStepNotPositive`, `AuctionSession.PriceStepTooLarge`).
+
+Main errors:
+
+- **Compose:** `400` for the validation rules above and `Idempotency.KeyMissing` when the header is absent; `401` unauthenticated; `403` for any role other than `auctioneer` (including `admin`); `404` with `AuctionSession.LotNotFound` when any lot does not exist — the whole composition fails and nothing is stored; `409` with `AuctionSession.LotAlreadyInActiveSession` when any lot is already in an active session — again, nothing is stored.
+- **Get session:** `400` with `AuctionSession.IdInvalid` for a non-Guid id; `401`/`403` (`auctioneer` or `admin` only); `404` with `AuctionSession.NotFound`.
+- **Cancel:** `400` with `AuctionSession.IdInvalid` or `Idempotency.KeyMissing`; `401`/`403` (`auctioneer` only, including `admin`); `404` with `AuctionSession.NotFound`; `409` with `AuctionSession.AlreadyCancelled` when the session was already cancelled.
+- **List lots:** `400` with `Lot.PageInvalid`, `Lot.PageSizeInvalid`, `Lot.SortInvalid`, or `Lot.StatusInvalid`; `401`/`403` (`auctioneer` or `admin` only).
+- **Lot detail:** `400` with `Lot.IdInvalid`; `401`/`403` (`officer`, `auctioneer`, or `admin` only); `404` with `Lot.NotFound`.
+
+Idempotency follows the same ledger as the other POST endpoints: repeating a request with the same key and body replays the stored response with `Idempotency-Replayed: true` — including a stored `201` or `409` — so after a conflict, a genuinely new attempt must use a new `Idempotency-Key`.
+
+Lot scheduling status is eventual. Composition stores the session and publishes `AuctionSessionComposed` through the transactional outbox in the same transaction ([ADR 0011, Transactional outbox foundation](docs/adr/0011-transactional-outbox-foundation.md)); the Landing consumer then schedules each lot, and the list projection flips its `status` from `Available` to `Scheduled`. Cancellation publishes `AuctionSessionCancelled` the same way, and the lots eventually return to `Available`. A list query issued immediately after a `201` or a cancel `200` may therefore still show the previous status briefly. The list `status` is a filter, not a lock: composition itself enforces one active session per lot and answers `409 AuctionSession.LotAlreadyInActiveSession` even if a stale list still shows `Available`.
+
+Composing a session does not start it. Starting a session, the descending clock, TAKE, auction SignalR notifications, and any auctioneer UI are not implemented yet, and there is intentionally no start or take endpoint in this section.
 
 ## How the auction works
 
