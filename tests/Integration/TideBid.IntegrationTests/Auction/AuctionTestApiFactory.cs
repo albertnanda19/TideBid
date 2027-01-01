@@ -71,8 +71,6 @@ internal sealed class AuctionTestApiFactory : TideBidApiFactory
             });
             services.AddWolverine(options =>
             {
-                options.Discovery.IncludeAssembly(typeof(AuctionSessionDocument).Assembly);
-                options.Discovery.IncludeAssembly(typeof(ILotRepository).Assembly);
                 options.Discovery.IncludeAssembly(typeof(AuctionSessionEventRecorder).Assembly);
             });
         });

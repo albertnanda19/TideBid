@@ -305,8 +305,6 @@ public sealed class AuctionSessionPersistenceTests
                     .RetryWithCooldown(_retryDelays)
                     .WithFullJitter()
                     .Then.MoveToErrorQueue();
-                options.Discovery.IncludeAssembly(typeof(AuctionSessionDocument).Assembly);
-                options.Discovery.IncludeAssembly(typeof(ILotRepository).Assembly);
                 options.Discovery.IncludeAssembly(typeof(AuctionSessionEventRecorder).Assembly);
             })
             .Build();

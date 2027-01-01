@@ -70,7 +70,9 @@ internal sealed class LandingTestApiFactory : TideBidApiFactory
                 options.DefaultChallengeScheme = LandingTestAuthenticationHandler.SchemeName;
                 options.DefaultForbidScheme = LandingTestAuthenticationHandler.SchemeName;
             });
-            services.AddWolverine(options => options.Discovery.IncludeAssembly(typeof(ILandingRepository).Assembly));
+            services.AddWolverine(options =>
+            {
+            });
         });
     }
 }

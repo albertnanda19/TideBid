@@ -89,7 +89,9 @@ internal sealed class KestrelLandingTestHost : IDisposable
             options.DefaultChallengeScheme = LandingTestAuthenticationHandler.SchemeName;
             options.DefaultForbidScheme = LandingTestAuthenticationHandler.SchemeName;
         });
-        builder.Services.AddWolverine(options => options.Discovery.IncludeAssembly(typeof(ILandingRepository).Assembly));
+        builder.Services.AddWolverine(options =>
+        {
+        });
 
         _app = builder.Build();
         _app.UseApiProblemHandling();
